@@ -93,7 +93,7 @@ Try this once your worker is ready.
 
 The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect the preview.
 
-- **[Formulas](examples/pages.json), [label parsers](examples/labels.json) and rewrites** use a small Python expression interpreter. It checks public and hidden cases without running arbitrary Python. Keep complex code local.
+- **[Formulas](examples/pages.json), [label parsers](examples/labels.json) and rewrites** can use up to eight local assignments and a return. A restricted interpreter checks public and hidden cases without executing arbitrary Python. Keep complex code local.
 - **[Boundary tests](examples/tests.json)** work across languages. Delegate checks structure and duplicate inputs. Your agent must independently verify each expected answer.
 
 See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/delegate/tasks.md) for the exact limits.

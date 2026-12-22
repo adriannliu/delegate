@@ -42,6 +42,10 @@ bash -c 'read -rsp "NVIDIA key > " NVIDIA_API_KEY && echo && export NVIDIA_API_K
 
 Override any preset with `export DELEGATE_MODEL=your-model-id`. Check [Groq limits](https://console.groq.com/docs/rate-limits), [Groq compatibility](https://console.groq.com/docs/openai) or [NVIDIA's catalog](https://docs.api.nvidia.com/nim/reference/llm-apis) for current availability. An HTTP 429 ends the attempt.
 
+### Groq reasoning models
+
+For Groq's `openai/gpt-oss-20b` and `openai/gpt-oss-120b` only, the runner requests [low reasoning effort](https://console.groq.com/docs/reasoning) and allows up to 4,096 [completion tokens](https://console.groq.com/docs/api-reference). The budget includes reasoning. A larger ceiling can use more quota or cost more on a paid plan. Check the preview before sending. An incomplete response ends the attempt.
+
 ## Other compatible servers
 
 ```sh
@@ -52,4 +56,4 @@ export DELEGATE_MODEL=your-loaded-model-id
 
 Use a trusted base URL ending before `/chat/completions`. HTTP is limited to loopback. Remote HTTPS requires a dedicated `DELEGATE_API_KEY` environment variable. Loopback servers never receive a key. Never reuse credentials across endpoints. Keep endpoint configuration outside untrusted repositories.
 
-Servers must support non-streaming Chat Completions with system and user messages, `max_tokens` and plain text in `choices[0].message.content`. Models that require a different protocol or include reasoning in that field may fail. The client sends one request with a 1,024-token output limit, a 60-second socket timeout and a 64 KiB response limit. Provider-side routing and charges remain under your account settings.
+Servers must support non-streaming Chat Completions with system and user messages, `max_tokens` and plain text in `choices[0].message.content`. Models that require a different protocol or include reasoning in that field may fail. The default output limit is 1,024 tokens. The client uses a 60-second socket timeout and a 64 KiB response limit. Provider-side routing and charges remain under your account settings.

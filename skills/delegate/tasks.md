@@ -13,7 +13,14 @@ Each case is `[[argument values], expected]`. Use 1–6 distinct lowercase Pytho
 }
 ```
 
-Only `task`, `args` and `examples` go into the user message. The runner checks a single Python expression against both groups. It supports integer arithmetic (+, -, *, //, %), simple comparisons, conditional expressions, abs, two-argument min and max, strip and lower. Choose a different task if the solution needs statements, floats, containers or imports. Hidden tests catch examples of failure, so still check the general rule.
+Only `task`, `args` and `examples` go into the user message. The runner checks every case with a fresh set of local variables. A function body can have up to eight simple assignments followed by one return, within 1,024 ASCII characters. Use a new lowercase name for each assignment. Single expressions up to 512 characters still work.
+
+```python
+key = label.strip().lower()
+return 1 if key == "yes" else 0
+```
+
+The checker supports integer arithmetic (+, -, *, //, %), simple comparisons, conditional expressions, abs, two-argument min and max, strip and lower. Membership tests can use literal label tuples such as `key in ('on', 'enabled')`. Imports, loops, general containers and arbitrary calls are rejected. Review every step before using a draft, even if all examples pass.
 
 ## Boundary cases
 

@@ -35,10 +35,13 @@ DEMO = {
 }
 PROMPTS = {
     "function": (
-        "Return only one Python expression using the argument names. "
-        "Use integers, booleans, short ASCII labels, + - * // %, comparisons, "
-        "conditional expressions, abs(x), min(x,y), max(x,y), .lower(), .strip(). "
-        "No markdown, definitions, explanations or comments."
+        "Only a Python function body. No def, comments, imports or markdown. "
+        "Use up to 8 simple assignments to fresh lowercase names, then return an expression. "
+        "One statement per line. Use only arguments, locals, small integers, booleans, "
+        "short ASCII labels, integer + - * // %, single comparisons, x if c else y, "
+        "abs(x), min(x,y), max(x,y), .strip(), .lower() and in with literal label tuples. "
+        "No loops, if statements, and/or, boolean arithmetic or other calls. "
+        "Example:\ns = word.strip().lower()\nreturn 1 if s in ('yes','y') else 0"
     ),
     "tests": (
         "Return only a JSON array of 4 to 8 new, distinct boundary cases. "
@@ -80,6 +83,15 @@ def cases(rows, arity, known=()):
         seen.add(tuple(args))
 
 
+def valid_name(name):
+    return (
+        type(name) is str
+        and re.fullmatch("[a-z][a-z0-9_]{0,23}", name)
+        and not keyword.iskeyword(name)
+        and name not in ("abs", "min", "max")
+    )
+
+
 def prepare(spec):
     require(type(spec) is dict, "expected a JSON object")
     kind = spec.get("kind", "function")
@@ -91,13 +103,7 @@ def prepare(spec):
     names = spec["args"]
     require(type(names) is list and 1 <= len(names) <= 6, "need 1–6 argument names")
     for name in names:
-        require(
-            type(name) is str
-            and re.fullmatch("[a-z][a-z0-9_]{0,23}", name)
-            and not keyword.iskeyword(name)
-            and name not in ("abs", "min", "max"),
-            "use simple Python argument names",
-        )
+        require(valid_name(name), "use simple Python argument names")
     require(len(set(names)) == len(names), "duplicate argument name")
     cases(spec["examples"], len(names))
     if kind == "function":
@@ -111,7 +117,9 @@ def prepare(spec):
         and task.strip(),
         "use one short line of public text",
     )
-    public = json.dumps({k: spec[k] for k in ("task", "args", "examples")})
+    public = json.dumps(
+        {k: spec[k] for k in ("task", "args", "examples")}, separators=(",", ":")
+    )
     # A tripwire only. The person or agent preparing the task must review the preview.
     require(
         not re.search(
@@ -175,6 +183,25 @@ def expression(node, names):
     ):
         left, right = child(node.left), child(node.comparators[0])
         return lambda env: COMPARE[type(node.ops[0])](left(env), right(env))
+    if (
+        isinstance(node, ast.Compare)
+        and len(node.ops) == 1
+        and isinstance(node.ops[0], ast.In)
+    ):
+        labels = node.comparators[0]
+        require(
+            isinstance(labels, ast.Tuple)
+            and all(
+                isinstance(item, ast.Constant)
+                and type(item.value) is str
+                and scalar(item.value)
+                for item in labels.elts
+            ),
+            "membership requires literal labels",
+        )
+        arg = child(node.left)
+        values = tuple(item.value for item in labels.elts)
+        return lambda env: arg(env) in values
     if isinstance(node, ast.IfExp):
         test, yes, no = child(node.test), child(node.body), child(node.orelse)
         return lambda env: yes(env) if test(env) else no(env)
@@ -195,21 +222,62 @@ def expression(node, names):
     raise ValueError("unsupported expression")
 
 
+def function_body(answer, args):
+    require(
+        len(answer) <= 1024
+        and answer.replace("\n", "").isprintable()
+        and "#" not in answer
+        and ";" not in answer,
+        "invalid function body",
+    )
+    tree = ast.parse(answer)
+    require(1 <= len(tree.body) <= 9, "expected up to eight assignments and a result")
+    *steps, result = tree.body
+    if isinstance(result, ast.Expr) and not steps:
+        require(len(answer) <= 512, "expression too long")
+        return (
+            "review_expression",
+            ast.unparse(result.value),
+            expression(result.value, args),
+        )
+    require(
+        isinstance(result, ast.Return) and result.value is not None,
+        "expected a final return",
+    )
+
+    names = set(args)
+    assignments = []
+    for step in steps:
+        require(
+            isinstance(step, ast.Assign)
+            and len(step.targets) == 1
+            and isinstance(step.targets[0], ast.Name),
+            "expected a simple assignment",
+        )
+        name = step.targets[0].id
+        require(valid_name(name) and name not in names, "expected a new local name")
+        assignments.append((name, expression(step.value, names)))
+        names.add(name)
+    final = expression(result.value, names)
+
+    def run(env):
+        for name, compute in assignments:
+            env[name] = compute(env)
+        return final(env)
+
+    return "review_body", ast.unparse(tree), run
+
+
 def check(spec, answer):
-    require(type(answer) is str and answer.isascii(), "expected ASCII text")
+    require(type(answer) is str and answer.strip(), "missing draft text")
+    require(answer.isascii(), "expected ASCII text")
     if spec.get("kind") == "tests":
         rows = json.loads(answer)
         require(type(rows) is list and 4 <= len(rows) <= 8, "need 4–8 test cases")
         cases(rows, len(spec["args"]), spec["examples"])
         return {"review_expected_values": rows}
-    answer = answer.strip()
-    require(
-        0 < len(answer) <= 512 and answer.isprintable() and "#" not in answer,
-        "expected a single expression",
-    )
     try:
-        tree = ast.parse(answer, mode="eval").body
-        run = expression(tree, spec["args"])
+        field, draft, run = function_body(answer.strip(), spec["args"])
         for group in ("examples", "hidden"):
             for index, (args, expected) in enumerate(spec[group], 1):
                 actual = run(dict(zip(spec["args"], args)))
@@ -220,7 +288,7 @@ def check(spec, answer):
     except (SyntaxError, TypeError, ArithmeticError, RecursionError):
         raise ValueError("invalid expression or arithmetic") from None
     return {
-        "review_expression": ast.unparse(tree),
+        field: draft,
         "examples": len(spec["examples"]),
         "hidden": len(spec["hidden"]),
     }
@@ -337,9 +405,16 @@ def request(spec):
     payload = {
         "model": model,
         "messages": messages,
-        "max_tokens": 1024,
         "stream": False,
     }
+    if os.getenv("DELEGATE_PROVIDER") == "groq" and model in (
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b",
+    ):
+        # Reasoning and visible output share the completion budget.
+        payload.update(max_completion_tokens=4096, reasoning_effort="low")
+    else:
+        payload["max_tokens"] = 1024
     preview = {"endpoint": endpoint, "key_env": key, "body": payload}
     digest = hashlib.sha256(
         json.dumps([preview, spec], sort_keys=True).encode()
@@ -374,7 +449,9 @@ def post(preview):
         require(len(raw) <= 65536, "response too large")
         data = json.loads(raw)
         choice = data["choices"][0]
-        require(choice.get("finish_reason") in (None, "stop"), "incomplete response")
+        reason = choice.get("finish_reason")
+        require(reason != "length", "worker reached its token limit, draft discarded")
+        require(reason in (None, "stop"), "incomplete response")
         answer = choice["message"]["content"]
         usage = data.get("usage") or {}
         tokens = {
@@ -439,7 +516,7 @@ def main():
     spec = json.loads(raw)
     preview, digest = request(spec)
     if args.command == "preview":
-        print(json.dumps(preview, indent=2))
+        print(json.dumps(preview, separators=(",", ":")))
         print(f"Review ID   {digest}")
         return
     require(args.id == digest, "task or provider changed, preview again")
