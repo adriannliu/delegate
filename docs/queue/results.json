@@ -1,0 +1,90 @@
+{
+  "workers": {
+    "rank": {
+      "draft": "(label.strip().lower()=='urgent' or label.strip().lower()=='hot')*0 + (label.strip().lower()=='normal' or label.strip().lower()=='standard')*1 + (label.strip().lower()=='bulk' or label.strip().lower()=='economy')*2 + (label.strip().lower() not in ['urgent','hot','normal','standard','bulk','economy'])*-1",
+      "usage": {
+        "prompt_tokens": 208,
+        "completion_tokens": 889
+      },
+      "seconds": 1.333
+    },
+    "duration": {
+      "draft": null,
+      "usage": {
+        "prompt_tokens": 280,
+        "completion_tokens": 1024
+      },
+      "seconds": 1.308
+    },
+    "finish": {
+      "draft": null,
+      "usage": {
+        "prompt_tokens": 273,
+        "completion_tokens": 1024
+      },
+      "seconds": 1.388
+    }
+  },
+  "runs": [
+    {
+      "arm": "direct",
+      "pair": 1,
+      "input": 43781,
+      "cached": 36393,
+      "output": 2252,
+      "seconds": 55.9,
+      "commands": 2,
+      "lines": [
+        88,
+        92
+      ],
+      "checks": 465,
+      "tests": 7
+    },
+    {
+      "arm": "replay",
+      "pair": 1,
+      "input": 62780,
+      "cached": 54007,
+      "output": 2095,
+      "seconds": 51.7,
+      "commands": 3,
+      "lines": [
+        74,
+        72
+      ],
+      "checks": 465,
+      "tests": 7
+    },
+    {
+      "arm": "replay",
+      "pair": 2,
+      "input": 81342,
+      "cached": 71938,
+      "output": 2386,
+      "seconds": 58.72,
+      "commands": 4,
+      "lines": [
+        92,
+        85
+      ],
+      "checks": 465,
+      "tests": 7
+    },
+    {
+      "arm": "direct",
+      "pair": 2,
+      "input": 43703,
+      "cached": 36395,
+      "output": 2182,
+      "seconds": 51.64,
+      "commands": 2,
+      "lines": [
+        84,
+        79
+      ],
+      "checks": 465,
+      "tests": 7
+    }
+  ]
+}

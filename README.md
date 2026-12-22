@@ -100,9 +100,11 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 
 ## Measure it
 
-**For small tasks, direct answers won.** In our [three-task pilot](docs/benchmark.md), Codex used 13,083 tokens directly versus 16,854 with a forced handoff, excluding cached input. Both passed every final check. Including cached input, totals were 77,605 and 166,588. We haven't measured savings on larger tasks.
+**For small tasks, direct answers won.** In our [three-task pilot](docs/benchmark.md), Codex used 13,083 tokens directly versus 16,854 with a forced handoff, excluding cached input. Both passed every final check. Including cached input, totals were 77,605 and 166,588.
 
-The runner reports worker usage and request time. Run `python3 -m docs.pilot.check` from a clone to verify the pilot offline.
+In a [longer implementation with tests](docs/queue/README.md), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
+
+Run `python3 -m docs.pilot.check` and `python3 -m docs.queue.check` from a clone to audit the recorded totals offline.
 
 <details>
 <summary>Run a task from the terminal</summary>

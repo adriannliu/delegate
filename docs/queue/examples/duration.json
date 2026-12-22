@@ -1,0 +1,6 @@
+{
+  "task": "Print job length in working minutes. Each copy starts a new sheet. A sheet holds two pages if duplex is true, otherwise one. Print all sheets together at rate sheets per minute, rounding minutes up. Add 3 setup minutes plus 2 more if duplex. Add a 4 minute pause between each group of 250 sheets, no pause after the last group. Pages, copies and rate are positive integers.",
+  "args": ["pages","copies","duplex","rate"],
+  "examples": [[[5,2,true,4],7], [[250,1,false,50],8], [[251,1,false,50],13]],
+  "hidden": [[[1,2,true,1],7], [[500,1,false,100],12], [[1001,1,true,100],19], [[501,2,true,250],16], [[1,1,false,10],4]]
+}

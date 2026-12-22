@@ -2,6 +2,8 @@
 
 **Do obvious one-liners and short lists of test cases directly.** On three small tasks, forcing a handoff increased lead tokens by 115% including cache hits and 29% excluding them. All final answers passed. This pilot measures overhead on the examples at [4045c99](https://github.com/adriannliu/delegate/tree/4045c99). It does not establish a savings rate for larger tasks.
 
+[See the longer print queue benchmark](queue/README.md) for a module with integration, validation and tests.
+
 ## Pilot results
 
 Each row sums three fresh Codex sessions. Total tokens include input and output. The next column subtracts cached input once. Worker calls are separate.

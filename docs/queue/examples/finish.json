@@ -1,0 +1,6 @@
+{
+  "task": "Return the absolute end minute for a positive duration of work starting at nonnegative absolute minute start, which is guaranteed inside a work interval. Every 1440 minute day allows work in half open intervals [540,720) and [780,1020). Pause through lunch and overnight for as many days as needed. If the job finishes exactly at 720 or 1020 within a day, return that boundary without skipping ahead.",
+  "args": ["start","duration"],
+  "examples": [[[540,180],720], [[719,2],781], [[1019,2],1981], [[540,420],1020]],
+  "hidden": [[[780,240],1020], [[719,1],720], [[1019,1],1020], [[1980,421],3421], [[600,540],2160], [[900,960],3900]]
+}

@@ -18,3 +18,4 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -I skills/delegate/scripts/delegate.py demo
       - run: python -m docs.pilot.check
+      - run: python -m docs.queue.check

@@ -1,0 +1,13 @@
+Build a Python 3.9+ print queue planner using only the standard library. Write planner.py and test_planner.py in this directory. No network, outside files, other agents, package installs or other file edits. Run python3 -B -m unittest -q test_planner locally and fix failures. Finish with a brief verification report. The task is synthetic.
+
+Implement three pure helpers rank(label), duration(pages, copies, duplex, rate), finish(start, duration) per the attached JSON. Helpers may assume the documented types and ranges and need not be one-liners. Use exact integer math and constant time per helper, including for jobs spanning millions of days. Days are identical, including weekends.
+
+Implement plan(jobs, start=540, rate=30), a single-printer schedule. jobs is a list of dicts, each with exactly five keys: id (unique, nonempty string without leading or trailing whitespace, case sensitive), label (string recognized by rank), pages and copies (positive integers), duplex (bool). start is any nonnegative absolute integer minute, including closed times. rate is a positive integer. Booleans never count as integers. For any invalid input raise ValueError, including invalid options with an empty list. Never mutate the input.
+
+All jobs are ready from the beginning. Process lowest numeric rank first, preserving input order within the same rank including aliases. Each job starts at the first working minute at or after the prior finish or initial start. A setup or pause consumes working time like printing. Do not insert extra gaps. Return a dict with exactly these keys:
+- rows: one dict per job in processing order with exactly id, start, end, minutes (working duration).
+- end: final end or the original start if empty.
+- idle: elapsed minutes since the original start minus total working minutes, including any initial delay.
+- by_rank: dict with integer keys 0,1,2, each holding total working minutes for that rank, including zeros.
+
+Write unittest tests that exercise the integrated planner, not just helpers. Cover invalid inputs and exact break boundaries, overnight and multi-day work, stable order, summary totals and immutability. No dependency on benchmark files at runtime. Keep code readable.

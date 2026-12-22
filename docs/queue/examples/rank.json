@@ -1,0 +1,6 @@
+{
+  "task": "Normalize an urgency label by trimming surrounding whitespace and ignoring case. Map urgent or hot to 0, normal or standard to 1, bulk or economy to 2. Return -1 for any other label.",
+  "args": ["label"],
+  "examples": [[[" HOT  "], 0], [["standard"], 1], [["other"], -1]],
+  "hidden": [[["eConomy"], 2], [[" URGENT"], 0], [["bulk"], 2], [["Normal "], 1], [["hotter"], -1], [[""], -1]]
+}
