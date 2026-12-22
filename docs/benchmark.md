@@ -29,6 +29,21 @@ From the repository root, run `python3 -m docs.pilot.check`. It checks the [reco
 - The first six sessions alternated order by task. All three attempted handoffs stopped after preview because the offline fixture displayed the original live URL. These became the middle row. We corrected the displayed transport to `offline://recorded-draft/no-network` and repeated the three handoff sessions after the direct runs. The last row is a follow-up comparison with potential order and caching effects.
 - One observation per task per workflow. Supplying prepared examples omits task construction effort. This measures answer generation and checking, without an application integration step, manual review time or measured billing. Setup and skill text have since changed.
 
+## Prompt overhead
+
+Offline text counts compared with [62118fe](https://github.com/adriannliu/delegate/tree/62118fe). Each row counts one complete `SKILL.md` plus three CLI previews. The brief format is for work already authorized. Both formats bind the review ID to the same complete request.
+
+| Fixtures | Previous | Full preview | Brief preview |
+| --- | ---: | ---: | ---: |
+| Three small examples | 1,224 | 831 | 630 |
+| Three print queue helpers | 1,518 | 1,056 | 833 |
+
+For the queue, the skill shrank from 487 to 265 tokens. The three previews went from 1,031 to 791 with full text or 568 with template names. The skill now includes the essential JSON format so the lead can skip reading the separate guide for routine tasks.
+
+Worker input text for the same three helpers went from 726 to 494 tokens. Count it separately because the preview already contains worker input. These numbers exclude chat formatting, extra context, task preparation, model completions, review and rework. Prompt quality and net savings under the new instructions remain unmeasured.
+
+To reproduce, use `DELEGATE_PROVIDER=groq` with the default model. For each JSON file in `examples/` or `docs/queue/examples/`, pipe it to `python3 -I skills/delegate/scripts/delegate.py preview` and repeat with `--brief` on the updated runner. Count each stdout separately, including the ID and trailing newline, using tiktoken's `o200k_base` encoding. Add the file count for the skill once per set. For worker input, sum the two decoded message content lengths in tokens from each full preview. No keys or model calls are necessary.
+
 ## Run a new comparison
 
 Use the same lead model, reasoning effort, code context and acceptance criteria in two fresh sessions per task. Alternate which arm runs first. Keep tool output budgets and cache treatment consistent. Prepare your checks before looking at either answer.

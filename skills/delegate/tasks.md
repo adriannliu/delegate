@@ -34,3 +34,17 @@ The checker supports integer arithmetic (+, -, *, //, %), simple comparisons, co
 ```
 
 Expect 4–8 fresh cases. The runner checks structure, types and uniqueness. Verify the answers yourself, including endpoints and off-by-one cases. Translate accepted data into the project's existing test style.
+
+## Prompt selection
+
+The runner uses the public task and example types. No extra model call, difficulty field or provider change is needed.
+
+| Task | Prompt |
+| --- | --- |
+| Boundary cases | `tests` requests JSON cases. |
+| One string input | `labels` shows how to test membership in a tuple of labels. |
+| Other tasks with string inputs or outputs | `function` covers both labels and arithmetic. |
+| Up to two integer inputs, no strings, task at most 120 characters | `simple` prefers one expression and allows intermediate steps. |
+| Remaining formulas | `numeric` describes named steps and boundary checks. |
+
+Length and input types are rough estimates of difficulty. The same local checks apply to every function. Hidden cases affect the review ID and never select a prompt. Use `preview` to inspect the complete worker request.

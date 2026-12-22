@@ -88,13 +88,15 @@ Try this once your worker is ready.
 | --- | --- | --- |
 | **Plan** | Reads the caller and decides whether the task is worth delegating. | Receives nothing. |
 | **Preview** | Freezes examples and checks the exact destination and request body. | Receives nothing. |
-| **Send** | Confirms the reviewed task and route still match. | Receives a fixed instruction, a public task, argument names and public examples. |
+| **Send** | Confirms the reviewed task and route still match. | Receives a task-specific instruction, a public task, argument names and public examples. |
 | **Review** | Checks the draft locally and tests any accepted change in context. | Has no tools or patch access through Delegate. |
 
 The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect the preview.
 
 - **[Formulas](examples/pages.json), [label parsers](examples/labels.json) and rewrites** can use up to eight local assignments and a return. A restricted interpreter checks public and hidden cases without executing arbitrary Python. Keep complex code local.
 - **[Boundary tests](examples/tests.json)** work across languages. Delegate checks structure and duplicate inputs. Your agent must independently verify each expected answer.
+
+The runner picks a [prompt](skills/delegate/tasks.md#prompt-selection) locally. Short integer tasks get a concise prompt, multi-step formulas get guidance on intermediate results, and label parsers get a syntax example. This requires no extra model call.
 
 See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/delegate/tasks.md) for the exact limits.
 
@@ -103,6 +105,8 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 **For small tasks, direct answers won.** In our [three-task pilot](docs/benchmark.md), Codex used 13,083 tokens directly versus 16,854 with a forced handoff, excluding cached input. Both passed every final check. Including cached input, totals were 77,605 and 166,588.
 
 In a [longer implementation with tests](docs/queue/README.md), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
+
+The [offline overhead comparison](docs/benchmark.md#prompt-overhead) measures the updated skill and previews. On the three queue tasks, these fell from 1,518 to 833 text tokens with prior authorization. Full-session savings remain unproven.
 
 Run `python3 -m docs.pilot.check` and `python3 -m docs.queue.check` from a clone to audit the recorded totals offline.
 
@@ -121,6 +125,8 @@ Inspect the request. If you approve the destination and cost, replace `REVIEW_ID
 ```sh
 python3 -I skills/delegate/scripts/delegate.py send REVIEW_ID < examples/pages.json
 ```
+
+For work already authorized for this provider, scope and cost, `preview --brief` shows every public field and setting and names the fixed prompt template. Use the default full preview for approval. Both forms give the same review ID.
 
 The ID detects changes to the task and route. It is reusable and does not prove that someone approved the request.
 

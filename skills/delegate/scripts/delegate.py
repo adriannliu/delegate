@@ -34,6 +34,20 @@ DEMO = {
     "hidden": [[[0, 5], 0], [[1, 5], 1], [[10, 5], 2]],
 }
 PROMPTS = {
+    "simple": (
+        "Python only. Prefer one expression. Use integers, + - * // %, single comparisons, "
+        "x if c else y, abs or binary min/max. If needed use up to 8 fresh lowercase assignments then return."
+    ),
+    "numeric": (
+        "Python body only. Up to 8 fresh lowercase assignments, one per line, then return. "
+        "Use integer + - * // %, single comparisons, x if c else y, abs or binary min/max. "
+        "No boolean arithmetic, loops, imports or markdown. Check exact boundaries."
+    ),
+    "labels": (
+        "Python body only. Use strip/lower, equality, literal tuples and conditional expressions. "
+        "No lists, dicts, boolean operators or markdown. Example:\ns = word.strip().lower()\n"
+        "return 1 if s in ('yes','y') else 0"
+    ),
     "function": (
         "Only a Python function body. No def, comments, imports or markdown. "
         "Use up to 8 simple assignments to fresh lowercase names, then return an expression. "
@@ -92,10 +106,28 @@ def valid_name(name):
     )
 
 
+def template_for(spec):
+    # Select only from validated public fields. Case types match across all rows.
+    if spec.get("kind") == "tests":
+        return "tests"
+    args, expected = spec["examples"][0]
+    if len(args) == 1 and type(args[0]) is str:
+        return "labels"
+    if any(type(x) is str for x in [*args, expected]):
+        return "function"
+    if (
+        len(args) <= 2
+        and len(spec["task"]) <= 120
+        and all(type(x) is int for x in args)
+    ):
+        return "simple"
+    return "numeric"
+
+
 def prepare(spec):
     require(type(spec) is dict, "expected a JSON object")
     kind = spec.get("kind", "function")
-    require(type(kind) is str and kind in PROMPTS, "unknown task kind")
+    require(kind in ("function", "tests"), "unknown task kind")
     fields = {"task", "args", "examples"}
     if kind == "function":
         fields.add("hidden")
@@ -130,7 +162,7 @@ def prepare(spec):
         "possible private data or path in public fields",
     )
     return [
-        {"role": "system", "content": PROMPTS[kind]},
+        {"role": "system", "content": PROMPTS[template_for(spec)]},
         {"role": "user", "content": public},
     ]
 
@@ -496,7 +528,13 @@ def main():
         "setup", help="choose a provider without saving credentials"
     ).add_argument("provider", nargs="?", choices=[*PROVIDERS, "custom"])
     commands.add_parser("doctor", help="check provider settings offline")
-    commands.add_parser("preview", help="show outbound request for JSON on stdin")
+    commands.add_parser(
+        "preview", help="show outbound request for JSON on stdin"
+    ).add_argument(
+        "--brief",
+        action="store_true",
+        help="name the fixed template and show all variable fields",
+    )
     commands.add_parser(
         "send", help="send the reviewed task on stdin once"
     ).add_argument("id")
@@ -516,6 +554,10 @@ def main():
     spec = json.loads(raw)
     preview, digest = request(spec)
     if args.command == "preview":
+        if args.brief:
+            body = preview["body"]
+            _, user = body.pop("messages")
+            body.update(template=template_for(spec), public=json.loads(user["content"]))
         print(json.dumps(preview, separators=(",", ":")))
         print(f"Review ID   {digest}")
         return
