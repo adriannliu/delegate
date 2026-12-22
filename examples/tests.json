@@ -1,0 +1,6 @@
+{
+  "kind": "tests",
+  "task": "Clamp integer n to the inclusive interval from 1 to 100.",
+  "args": ["n"],
+  "examples": [[[33], 33], [[105], 100]]
+}

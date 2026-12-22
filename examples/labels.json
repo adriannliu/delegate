@@ -1,0 +1,6 @@
+{
+  "task": "Trim whitespace and ignore case. Map ready to 1, waiting to 2 and everything else to 0.",
+  "args": ["label"],
+  "examples": [[["ready"], 1], [["waiting"], 2]],
+  "hidden": [[[" READY "], 1], [["unknown"], 0], [[""], 0], [["Waiting "], 2]]
+}

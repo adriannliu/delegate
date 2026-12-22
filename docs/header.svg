@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" role="img" aria-labelledby="title desc">
+  <title id="title">Delegate</title>
+  <desc id="desc">A task branches out to a worker. A checked draft returns to the lead.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#323953"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="200" fill="#101421" rx="18"/>
+  <rect x="500" width="500" height="200" fill="url(#grid)" rx="18"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <text x="52" y="112" fill="#f6f8ff" font-weight="750" font-size="80" letter-spacing="-4">Delegate</text>
+    <text x="57" y="154" fill="#b6bed8" font-size="21">One draft. Local checks. Your call.</text>
+  </g>
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M560 124H924" stroke="#414961"/>
+    <path d="M560 124H593C632 124 630 59 670 59H721" stroke="#ac9bff"/>
+    <path d="M711 49L722 59 711 69" stroke="#ac9bff"/>
+    <path d="M775 59H799C838 59 835 124 875 124H911" stroke="#67e9c2"/>
+    <circle cx="560" cy="124" r="12" fill="#101421" stroke="#ac9bff"/>
+    <path d="M750 38L771 59 750 80 729 59Z" fill="#ac9bff" stroke="#ac9bff"/>
+    <circle cx="924" cy="124" r="20" fill="#67e9c2" stroke="#67e9c2"/>
+    <path d="M915 124L922 131 934 117" stroke="#101421"/>
+  </g>
+  <g font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle" letter-spacing="2">
+    <text x="560" y="168" fill="#c7bbff">TASK</text>
+    <text x="750" y="110" fill="#c7bbff">WORKER</text>
+    <text x="924" y="168" fill="#67e9c2">REVIEW</text>
+  </g>
+</svg>

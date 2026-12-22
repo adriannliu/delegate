@@ -1,0 +1,6 @@
+{
+  "task": "Pages needed for n items at size items per page. Zero items need zero pages.",
+  "args": ["n", "size"],
+  "examples": [[[7, 3], 3], [[9, 3], 3]],
+  "hidden": [[[0, 5], 0], [[1, 5], 1], [[10, 5], 2]]
+}

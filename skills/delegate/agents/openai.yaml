@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delegate"
+  short_description: "Draft small Python helpers with a second model"
+  default_prompt: "Use $delegate to try the offline demo and explain which checks caught the bug."
