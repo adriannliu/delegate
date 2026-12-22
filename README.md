@@ -65,18 +65,20 @@ To update, run `git pull --ff-only` in the clone. To uninstall, remove only the 
 
 ## Choose a model
 
-Set **one** provider in the shell that starts your agent. Leave it unset for demo mode. [Setup guide and key handling →](skills/delegate/providers.md)
+Type `/delegate setup` in Claude Code or `$delegate setup` in Codex. Already know your provider? Add its name, for example `$delegate setup ollama`.
 
-| I have… | Run | Also needed |
-| --- | --- | --- |
-| [Ollama](https://ollama.com/download) | `export DELEGATE_PROVIDER=ollama` | A running server with `qwen2.5-coder:7b` or your own model |
-| [Groq](https://console.groq.com/keys) | `export DELEGATE_PROVIDER=groq` | `GROQ_API_KEY` |
-| [NVIDIA](https://build.nvidia.com/) | `export DELEGATE_PROVIDER=nvidia` | `NVIDIA_API_KEY` |
-| Another Chat Completions server | `export DELEGATE_PROVIDER=custom` | [Base URL, model and optional local setup](skills/delegate/providers.md#other-compatible-servers) |
+| Choice | What setup does |
+| --- | --- |
+| `ollama` | Lists candidate models on your local [Ollama](https://ollama.com/download) server. No account needed for a local model. |
+| `groq` | Checks for `GROQ_API_KEY` and points you to [Groq keys](https://console.groq.com/keys) if missing. |
+| `nvidia` | Checks for `NVIDIA_API_KEY` and points you to [NVIDIA](https://build.nvidia.com/) if missing. |
+| `custom` | Checks settings for a [compatible Chat Completions server](skills/delegate/providers.md#other-compatible-servers). |
 
-Override any model with `DELEGATE_MODEL`. The runner makes one request per send. It never follows redirects, retries or switches providers. **Check your plan before spending credits.** Delegate cannot verify billing or prevent a provider from charging you.
+Your agent can use your choice in this conversation. Setup saves nothing, runs no inference and never displays key values. If you need a key, use the [one-time terminal launch](skills/delegate/providers.md#hosted--groq-or-nvidia). Keep credentials out of chat.
 
-Restart your agent and try this with your selected worker.
+**Check your plan before sending.** Each send makes one request. The runner never follows redirects, retries or switches providers. It cannot verify billing.
+
+Try this once your worker is ready.
 
 > Use Delegate to draft boundary cases for a function that clamps an integer to 1 through 100. Show me the preview before sending. Verify each answer and explain which cases add coverage.
 
@@ -98,7 +100,9 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 
 ## Measure it
 
-Delegate reports elapsed request time and worker token counts when available. A short formula can take more lead tokens to specify and review than to write. **Net savings are unmeasured.** Use the [comparison protocol](docs/benchmark.md) to include review, rejection and rework.
+**For small tasks, direct answers won.** In our [three-task pilot](docs/benchmark.md), Codex used 13,083 tokens directly versus 16,854 with a forced handoff, excluding cached input. Both passed every final check. Including cached input, totals were 77,605 and 166,588. We haven't measured savings on larger tasks.
+
+The runner reports worker usage and request time. Run `python3 -m docs.pilot.check` from a clone to verify the pilot offline.
 
 <details>
 <summary>Run a task from the terminal</summary>

@@ -22,6 +22,11 @@ PROVIDERS = {
         "NVIDIA_API_KEY",
     ),
 }
+KEY_PAGES = {
+    "groq": "https://console.groq.com/keys",
+    "nvidia": "https://build.nvidia.com/",
+}
+MODEL_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,120}")
 DEMO = {
     "task": "Pages needed for n items at size items per page. Zero items need zero pages.",
     "args": ["n", "size"],
@@ -221,8 +226,9 @@ def check(spec, answer):
     }
 
 
-def route():
-    name = os.getenv("DELEGATE_PROVIDER")
+def route(name=None):
+    if name is None:
+        name = os.getenv("DELEGATE_PROVIDER")
     if name == "custom":
         base, model, key = os.getenv("DELEGATE_BASE_URL", ""), "", "DELEGATE_API_KEY"
     else:
@@ -231,7 +237,7 @@ def route():
         )
         base, model, key = PROVIDERS[name]
     model = os.getenv("DELEGATE_MODEL", model)
-    require(re.fullmatch(r"[A-Za-z0-9_.:/-]{1,120}", model), "set DELEGATE_MODEL")
+    require(MODEL_ID.fullmatch(model), "set DELEGATE_MODEL")
     url = urlsplit(base)
     local = url.hostname in ("127.0.0.1", "::1", "localhost")
     require(
@@ -247,6 +253,82 @@ def route():
     if name == "custom" and local:
         key = None
     return base.rstrip("/") + "/chat/completions", model, key
+
+
+def ollama_models():
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=2)
+    try:
+        conn.request("GET", "/api/tags")
+        response = conn.getresponse()
+        require(response.status == 200, f"Ollama HTTP {response.status}")
+        raw = response.read(65537)
+        require(len(raw) <= 65536, "Ollama model list too large")
+        data = json.loads(raw)
+        require(
+            isinstance(data, dict) and isinstance(data.get("models"), list),
+            "invalid Ollama model list",
+        )
+        return [
+            row["name"]
+            for row in data["models"]
+            if isinstance(row, dict)
+            and not row.get("remote_host")
+            and not row.get("remote_model")
+            and isinstance(row.get("name"), str)
+            and MODEL_ID.fullmatch(row["name"])
+            and not row["name"].endswith((":cloud", "-cloud"))
+        ]
+    finally:
+        conn.close()
+
+
+def setup(name):
+    if not name:
+        print("Choose a worker with setup <provider>. No settings changed.")
+        print("ollama   List models on this computer (no key)")
+        for provider in KEY_PAGES:
+            key = PROVIDERS[provider][2]
+            state = "present" if os.getenv(key) else "missing"
+            print(f"{provider:<9}{key} {state}")
+        print("custom   Use a compatible Chat Completions server")
+        return
+    if name == "ollama":
+        try:
+            models = ollama_models()
+        except OSError:
+            print(
+                "Start Ollama and run setup ollama again. https://ollama.com/download"
+            )
+            return
+        if not models:
+            print(
+                "No eligible models. Choose a local model, for example "
+                "ollama pull qwen2.5-coder:7b (multi-GB download)."
+            )
+            return
+        print("Confirm a local model and use its settings for preview and send.")
+        for model in models:
+            print(f"DELEGATE_PROVIDER=ollama DELEGATE_MODEL={model}")
+        return
+    if name == "custom" and not all(
+        os.getenv(k) for k in ("DELEGATE_BASE_URL", "DELEGATE_MODEL")
+    ):
+        print(
+            "Set DELEGATE_BASE_URL and DELEGATE_MODEL in the agent environment. "
+            "Remote servers also need DELEGATE_API_KEY."
+        )
+        return
+    endpoint, model, key = route(name)
+    print(f"DELEGATE_PROVIDER={name} DELEGATE_MODEL={model}")
+    print(endpoint)
+    if key and not os.getenv(key):
+        if name in KEY_PAGES:
+            print("Create a key at", KEY_PAGES[name])
+        print(
+            f"Set {key} outside chat and restart your agent. Check the provider's billing settings."
+        )
+    else:
+        print("Use this provider for preview and send. Access and billing unchecked.")
 
 
 def request(spec):
@@ -333,6 +415,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="try two built-in drafts offline")
+    commands.add_parser(
+        "setup", help="choose a provider without saving credentials"
+    ).add_argument("provider", nargs="?", choices=[*PROVIDERS, "custom"])
     commands.add_parser("doctor", help="check provider settings offline")
     commands.add_parser("preview", help="show outbound request for JSON on stdin")
     commands.add_parser(
@@ -341,6 +426,8 @@ def main():
     args = parser.parse_args()
     if args.command == "demo":
         return demo()
+    if args.command == "setup":
+        return setup(args.provider)
     if args.command == "doctor":
         endpoint, model, key = route()
         print(endpoint, model)

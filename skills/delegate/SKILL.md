@@ -5,13 +5,9 @@ description: Offload small pure Python formulas, label parsers, behavior-preserv
 
 # Delegate
 
-Use the bundled [runner](scripts/delegate.py) with Python 3.9+. Resolve its full path from this skill directory. Run `python3 -I /path/to/scripts/delegate.py demo` for an offline tour or `doctor` to inspect configuration. Neither sends data.
+Run the [runner](scripts/delegate.py) by absolute path with `python3 -I` (3.9+). Use `demo` for offline examples and `doctor` for offline configuration checks. For setup, follow [providers.md](providers.md).
 
-For setup, read [providers.md](providers.md). Help the user pick a route. Never read or print credentials, install models or change shell startup files on their behalf without authorization. A configured key alone grants no permission to send.
-
-## Decide locally
-
-Read the caller and check for a reusable solution. Skip delegation if doing the work directly is cheaper. Keep design, integration and judgment with the lead. Never send repository text, paths, logs, private names, secrets, personal data, production logic, financial rules or security-sensitive work. Use invented inputs even for local servers. Project restrictions win.
+Check the caller and existing helpers first. Do obvious one-liners and small test lists directly unless explicitly asked for a handoff. Skip any task cheaper to finish locally. Keep design and integration with the lead. Use synthetic examples only, even locally. Never send source text, paths, logs, private names, secrets, personal data, production logic, financial rules or security-sensitive work. Follow stricter project rules.
 
 ## Draft once
 
