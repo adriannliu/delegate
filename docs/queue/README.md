@@ -1,5 +1,24 @@
 # Print queue benchmark
 
+## One-command follow-up
+
+**Delegate used 598 fewer lead tokens (5.9%) excluding cached input.** This fell short of the 30% target. The assisted total was within the original direct range of 9,490–9,640. There is no clear evidence of repeatable savings.
+
+| Workflow | Uncached input | Output | Sum | Cached input | Total including cache | Independent checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 7,787 | 2,339 | 10,126 | 52,773 | 62,899 | 465/465 |
+| Delegate | 7,514 | 2,014 | 9,528 | 37,144 | 46,672 | 465/465 |
+
+The direct run corrected a test expectation and ran three shell commands. Delegate ran two commands and adapted one draft. Both implementations passed both generated test suites (eight direct tests and six assisted tests). The extra fix and different test volumes make it hard to attribute the difference to delegation.
+
+One fresh pair used the original task, prepared contracts, CLI settings and independent scorer. Direct ran first. The assisted session received the revised skill and a request to use one offline command replaying the preapproved batch. It saw checked drafts and a concise rejection, with no preview turn, style or local draft cache. The totals include fallback, integration and local tests. They exclude preparation, independent scoring and the separate worker calls.
+
+**Change during the experiment.** The [first checker](https://github.com/adriannliu/delegate/tree/13dfa98) rejected a correct priority helper because Groq supplied a complete function. After seeing that answer and before the assisted run, we [allowed plain matching function signatures](https://github.com/adriannliu/delegate/tree/9480adf). The same recorded body passed all 13 independent priority checks without another request. The duration draft used `+=`, outside the accepted syntax. The batch stopped before requesting finish.
+
+Groq `openai/gpt-oss-20b` returned two complete answers using 451 prompt and 428 completion tokens. Neither request was retried. The mid-test change and single pair make this an exploratory result. Differences in tool calls, cache hits or test fixes can outweigh the tokens saved by one draft.
+
+## Original two pairs
+
 **The handoff runs used 18.4% more lead tokens excluding cached input.** All four implementations passed their seven unit tests and all 465 independent checks. None of the three worker drafts passed Delegate's checks, so Codex implemented every helper itself.
 
 | Pair | Workflow | Lead tokens | Excluding cached input | Lead seconds | Lines of code + tests |
@@ -41,6 +60,6 @@ This is one task repeated twice with one set of worker responses. It measures th
 
 ## Verify offline
 
-From the repository root, run `python3 -m docs.queue.check` to check the example answers and recompute totals from [recorded usage and scores](results.json). Cached input is part of total input. We subtract it once in the second measure. Neither measure estimates billing.
+From the repository root, run `python3 -m docs.queue.check` to check the example answers and recompute totals for the [original pairs](results.json) and [follow-up](followup.json). Cached input is part of total input. We subtract it once in the second measure. Neither measure estimates billing.
 
 To test a trusted implementation, put its directory on `PYTHONPATH` and run `python3 -m docs.queue.check --planner`. This imports and executes your `planner.py`. The default command only reads the fixtures and results. Generated modules and agent transcripts are excluded from this report.

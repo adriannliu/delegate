@@ -1,0 +1,56 @@
+{
+  "workers": {
+    "rank": {
+      "draft": "def normalize_urgency(label):\n    s = label.strip().lower()\n    return 0 if s in ('urgent', 'hot') else 1 if s in ('normal', 'standard') else 2 if s in ('bulk', 'economy') else -1",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 196,
+        "completion_tokens": 189
+      },
+      "seconds": 0.66
+    },
+    "duration": {
+      "draft": "def solve(pages, copies, duplex, rate):\n    sheet_capacity = 2 if duplex else 1\n    sheets = copies * ((pages + sheet_capacity - 1) // sheet_capacity)\n    minutes = (sheets + rate - 1) // rate\n    total = minutes + 3 + (2 if duplex else 0)\n    groups = (sheets + 249) // 250\n    pause = (groups - 1) * 4 if groups > 0 else 0\n    total += pause\n    return total",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 255,
+        "completion_tokens": 239
+      },
+      "seconds": 0.644
+    }
+  },
+  "runs": [
+    {
+      "arm": "direct",
+      "input": 60560,
+      "output": 2339,
+      "cached": 52773,
+      "seconds": 59.21,
+      "commands": 3,
+      "batches": 0,
+      "lines": [
+        88,
+        89
+      ],
+      "checks": 465,
+      "tests": 8,
+      "tests_passed": true
+    },
+    {
+      "arm": "replay",
+      "input": 44658,
+      "output": 2014,
+      "cached": 37144,
+      "seconds": 49.61,
+      "commands": 2,
+      "batches": 1,
+      "lines": [
+        88,
+        72
+      ],
+      "checks": 465,
+      "tests": 6,
+      "tests_passed": true
+    }
+  ]
+}

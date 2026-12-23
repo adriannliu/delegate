@@ -113,7 +113,9 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 
 **For small tasks, direct answers won.** In our [three-task pilot](docs/benchmark.md), Codex used 13,083 tokens directly versus 16,854 with a forced handoff, excluding cached input. Both passed every final check. Including cached input, totals were 77,605 and 166,588.
 
-In a [longer implementation with tests](docs/queue/README.md), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
+In the [original longer implementation with tests](docs/queue/README.md#original-two-pairs), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
+
+A [one-command follow-up](docs/queue/README.md#one-command-follow-up) used 9,528 lead tokens excluding cached input versus 10,126 direct (5.9% fewer). Both passed all 465 checks. The direct run needed a test fix, and we adjusted the checker after seeing a worker response. One pair cannot establish reliable savings.
 
 At [ae13972](https://github.com/adriannliu/delegate/tree/ae13972), with three preapproved queue tasks and simulated successful drafts, one command cut [skill and CLI text](docs/benchmark.md#prompt-overhead) from 1,140 to 450 tokens. Full-session savings remain unproven.
 

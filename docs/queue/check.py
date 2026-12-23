@@ -206,8 +206,21 @@ def audit():
         + sum(1 for _ in invalid())
     )
     assert cases == 465
+    print("Original two pairs")
+    report(data["runs"], cases)
+
+    followup = json.loads((ROOT / "followup.json").read_text())
+    direct, replay = followup["runs"]
+    assert (direct["arm"], replay["arm"]) == ("direct", "replay")
+    assert (direct["batches"], replay["batches"]) == (0, 1)
+    assert direct["tests_passed"] and replay["tests_passed"]
+    print("One-command follow-up")
+    report(followup["runs"], cases)
+
+
+def report(runs, cases):
     for arm in ("direct", "replay"):
-        rows = [row for row in data["runs"] if row["arm"] == arm]
+        rows = [row for row in runs if row["arm"] == arm]
         for row in rows:
             assert 0 <= row["cached"] <= row["input"]
             assert row["checks"] == cases and row["tests"] > 0
