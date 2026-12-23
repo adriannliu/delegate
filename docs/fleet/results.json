@@ -1,0 +1,197 @@
+{
+  "workers": {
+    "planner": {
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 804,
+        "completion_tokens": 1510
+      },
+      "seconds": 2.09,
+      "draft_nonblank": 171,
+      "final_nonblank": 67,
+      "matched": 6,
+      "source_tokens": 1489
+    },
+    "fleet": {
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1221,
+        "completion_tokens": 1740
+      },
+      "seconds": 2.123,
+      "draft_nonblank": 140,
+      "final_nonblank": 44,
+      "matched": 6,
+      "source_tokens": 1272
+    }
+  },
+  "sessions": {
+    "direct": {
+      "input": 44923,
+      "cached": 37029,
+      "output": 3067,
+      "seconds": 70.15,
+      "commands": 2,
+      "lines": [
+        80,
+        51,
+        104
+      ],
+      "source_tokens": [
+        761,
+        473
+      ]
+    },
+    "assisted": {
+      "input": 105510,
+      "cached": 93432,
+      "output": 3562,
+      "seconds": 86.47,
+      "commands": 5,
+      "lines": [
+        83,
+        52,
+        110
+      ],
+      "source_tokens": [
+        769,
+        493
+      ]
+    }
+  },
+  "checks": {
+    "direct": {
+      "rank": [
+        13,
+        13
+      ],
+      "duration": [
+        162,
+        162
+      ],
+      "finish": [
+        120,
+        120
+      ],
+      "plan": [
+        117,
+        117
+      ],
+      "invalid": [
+        53,
+        53
+      ],
+      "dispatch": [
+        130,
+        130
+      ],
+      "outages": [
+        130,
+        130
+      ],
+      "dispatch_invalid": [
+        70,
+        70
+      ],
+      "outages_invalid": [
+        70,
+        70
+      ]
+    },
+    "assisted": {
+      "rank": [
+        13,
+        13
+      ],
+      "duration": [
+        162,
+        162
+      ],
+      "finish": [
+        120,
+        120
+      ],
+      "plan": [
+        117,
+        117
+      ],
+      "invalid": [
+        53,
+        53
+      ],
+      "dispatch": [
+        130,
+        130
+      ],
+      "outages": [
+        130,
+        130
+      ],
+      "dispatch_invalid": [
+        70,
+        70
+      ],
+      "outages_invalid": [
+        70,
+        70
+      ]
+    }
+  },
+  "test_suites": {
+    "direct": {
+      "direct": 7,
+      "assisted": 7
+    },
+    "assisted": {
+      "direct": 7,
+      "assisted": 7
+    },
+    "raw": {
+      "direct": "failed",
+      "assisted": "failed"
+    }
+  },
+  "raw_scoring": {
+    "limit_seconds": 65,
+    "outcome": "timed out",
+    "diagnostic_limit_seconds": 240,
+    "diagnostic_checks": {
+      "rank": [
+        13,
+        13
+      ],
+      "duration": [
+        120,
+        162
+      ],
+      "finish": [
+        120,
+        120
+      ],
+      "plan": [
+        110,
+        117
+      ],
+      "invalid": [
+        51,
+        53
+      ],
+      "dispatch": [
+        8,
+        130
+      ],
+      "outages": [
+        124,
+        130
+      ],
+      "dispatch_invalid": [
+        68,
+        70
+      ],
+      "outages_invalid": [
+        68,
+        70
+      ]
+    }
+  }
+}

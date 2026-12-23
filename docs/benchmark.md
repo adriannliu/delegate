@@ -4,7 +4,7 @@
 
 The [print queue follow-up](queue/README.md#one-command-follow-up) tested the one-command workflow on a module with integration, validation and tests. A single pair used 5.9% fewer lead tokens excluding cached input. The result was within the earlier direct range.
 
-The [two-module experiment](fleet/README.md) isolates how much text a lead reads when it reviews whole files. It includes an offline comparison and 865 independent correctness checks.
+The [two-module experiment](fleet/README.md) tested handing off an entire implementation. The lead read both drafts and rewrote most of the code. It used 42.7% more tokens excluding cached input. Both implementations passed 865 independent checks.
 
 ## Pilot results
 

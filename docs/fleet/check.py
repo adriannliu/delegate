@@ -1,6 +1,8 @@
 """Offline fleet oracle extending the original queue checks."""
 
+import json
 from copy import deepcopy
+from pathlib import Path
 from random import Random
 
 from docs.queue import check as queue
@@ -149,9 +151,26 @@ def run(fleet):
     return results
 
 
+def audit():
+    data = json.loads(Path(__file__).with_name("results.json").read_text())
+    totals = {}
+    for name in ("direct", "assisted"):
+        row = data["sessions"][name]
+        assert 0 <= row["cached"] <= row["input"] and row["output"] > 0
+        scores = data["checks"][name]
+        assert sum(pair[1] for pair in scores.values()) == 865
+        assert all(passed == total for passed, total in scores.values())
+        assert data["test_suites"][name] == {"direct": 7, "assisted": 7}
+        total = row["input"] + row["output"]
+        totals[name] = total - row["cached"]
+        print(f"{name:8} {total:,} total   {totals[name]:,} excluding cached input")
+    print(
+        f"Lead token change excluding cached input {totals['assisted'] / totals['direct'] - 1:+.1%}"
+    )
+
+
 if __name__ == "__main__":
     import argparse
-    import json
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -183,3 +202,4 @@ if __name__ == "__main__":
         print(
             f"Fleet fixtures for two functions, {valid} valid and {bad} invalid per function"
         )
+        audit()

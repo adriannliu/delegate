@@ -19,3 +19,4 @@ jobs:
       - run: python -I skills/delegate/scripts/delegate.py demo
       - run: python -m docs.pilot.check
       - run: python -m docs.queue.check
+      - run: python -m docs.fleet.check
