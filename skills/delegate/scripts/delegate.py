@@ -266,6 +266,18 @@ def function_body(answer, args):
         "invalid function body",
     )
     tree = ast.parse(answer)
+    if len(tree.body) == 1 and isinstance(tree.body[0], ast.FunctionDef):
+        # Discard only a plain wrapper. The same interpreter checks the entire body.
+        fn = tree.body[0]
+        require(
+            not fn.decorator_list
+            and not getattr(fn, "type_params", ())
+            and fn.returns is None
+            and ast.unparse(fn.args) == ", ".join(args)
+            and isinstance(fn.body[-1], ast.Return),
+            "expected a plain function with the specified arguments",
+        )
+        tree.body = fn.body
     require(1 <= len(tree.body) <= 9, "expected up to eight assignments and a result")
     *steps, result = tree.body
     if isinstance(result, ast.Expr) and not steps:

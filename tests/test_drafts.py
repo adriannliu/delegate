@@ -38,6 +38,37 @@ return (start//1440 + last//420)*1440 + slot + (541 if slot < 180 else 601)""",
             ]
             d.check(spec, result["review_body"])
 
+    def test_plain_function_wrapper(self):
+        body = "top = n + size - 1\nreturn top // size"
+        wrapped = "def pages(n,size):\n    " + body.replace("\n", "\n    ")
+        self.assertEqual(d.check(d.DEMO, wrapped), d.check(d.DEMO, body))
+        with self.assertRaisesRegex(ValueError, "hidden case"):
+            d.check(d.DEMO, "def pages(n, size): return max(1,(n+size-1)//size)")
+
+    def test_wrapper_cannot_hide_behavior(self):
+        for header in (
+            "@decorate\ndef pages(n, size)",
+            "async def pages(n, size)",
+            "def pages(size, n)",
+            "def pages(n, size=other())",
+            "def pages(n: other(), size)",
+            "def pages(n, size) -> other()",
+            "def pages(n, *, size)",
+            "def pages(n, size, *args)",
+            "def pages(n, size, **opts)",
+            "def pages(n, size, /)",
+        ):
+            with self.subTest(header=header), self.assertRaises(ValueError):
+                d.check(d.DEMO, header + ": return (n+size-1)//size")
+        for body in (
+            "(n+size-1)//size",
+            "return (n+size-1)//size if True else other()",
+            "return (n+size-1)//size\nother()",
+            "other()\n    return (n+size-1)//size",
+        ):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                d.check(d.DEMO, "def pages(n, size):\n    " + body)
+
     def test_steps_run_fresh_per_case(self):
         with self.assertRaisesRegex(ValueError, "hidden case 1"):
             d.check(d.DEMO, "pages = (n + size - 1) // size\nreturn max(1, pages)")

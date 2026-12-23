@@ -13,7 +13,7 @@ Each case is `[[argument values], expected]`. Use 1–6 distinct lowercase Pytho
 }
 ```
 
-Only `task`, `args` and `examples` leave the runner as task data. The runner checks every case with a fresh set of local variables. A function body can have up to eight simple assignments followed by one return, within 1,024 ASCII characters. Use a new lowercase name for each assignment. Single expressions up to 512 characters still work.
+Only `task`, `args` and `examples` leave the runner as task data. The runner checks every case with a fresh set of local variables. A function body can have up to eight simple assignments followed by one return, within 1,024 ASCII characters. Use a new lowercase name for each assignment. If a worker wraps the body in a plain function with the exact argument names and order, the checker strips the wrapper. Defaults, annotations, decorators and extra statements are rejected. Single expressions up to 512 characters still work.
 
 ```python
 key = label.strip().lower()
