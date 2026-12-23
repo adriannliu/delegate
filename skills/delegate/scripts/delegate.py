@@ -10,7 +10,9 @@ import operator
 import os
 import re
 import sys
+import tempfile
 import time
+from pathlib import Path
 from urllib.parse import urlsplit
 
 PROVIDERS = {
@@ -124,6 +126,18 @@ def template_for(spec):
     return "numeric"
 
 
+def check_public(public):
+    # A tripwire only. The person or agent preparing the task must inspect all public fields.
+    require(
+        not re.search(
+            r"https?:|[/\\@$\x60]|\b(?:password|secret|bearer|token|api[ _-]?key)\b|(?:sk-|gsk_|ghp_|nvapi-)[\w-]{8}|[\w-]{32,}",
+            public,
+            re.IGNORECASE,
+        ),
+        "possible private data or path in public fields",
+    )
+
+
 def prepare(spec):
     require(type(spec) is dict, "expected a JSON object")
     kind = spec.get("kind", "function")
@@ -152,15 +166,7 @@ def prepare(spec):
     public = json.dumps(
         {k: spec[k] for k in ("task", "args", "examples")}, separators=(",", ":")
     )
-    # A tripwire only. The person or agent preparing the task must inspect all public fields.
-    require(
-        not re.search(
-            r"https?:|[/\\@$\x60]|\b(?:password|secret|bearer|token|api[ _-]?key)\b|(?:sk-|gsk_|ghp_|nvapi-)[\w-]{8}|[\w-]{32,}",
-            public,
-            re.IGNORECASE,
-        ),
-        "possible private data or path in public fields",
-    )
+    check_public(public)
     return [
         {"role": "system", "content": PROMPTS[template_for(spec)]},
         {"role": "user", "content": public},
@@ -431,6 +437,15 @@ def setup(name):
         print("Use this provider for preview and send. Access and billing unchecked.")
 
 
+def read_text(path, limit):
+    require(path.is_absolute() and path.is_file(), "expected an absolute file path")
+    with path.open("rb") as f:
+        data = f.read(limit + 1)
+    require(len(data) <= limit, "file too large")
+    require(data.isascii(), "expected ASCII text")
+    return data.decode("ascii").strip()
+
+
 def request(spec):
     messages = prepare(spec)
     endpoint, model, key = route()
@@ -448,6 +463,24 @@ def request(spec):
     else:
         payload["max_tokens"] = 1024
     preview = {"endpoint": endpoint, "key_env": key, "body": payload}
+    style = os.getenv("DELEGATE_STYLE")
+    if style == "embedded":
+        require(
+            os.getenv("DELEGATE_PROVIDER") == "ollama" and os.getenv("DELEGATE_MODEL"),
+            "embedded style requires an explicit Ollama model",
+        )
+        # A system message here would replace Ollama's Modelfile SYSTEM.
+        instruction = messages.pop(0)["content"]
+        messages[0]["content"] = instruction + "\n" + messages[0]["content"]
+        preview["style_id"] = "embedded"
+    elif style:
+        guide = read_text(Path(style), 1024)
+        require(guide and guide.replace("\n", "").isprintable(), "invalid style text")
+        check_public(guide)
+        messages[0]["content"] = guide + "\n\n" + messages[0]["content"]
+        preview["style_id"] = hashlib.sha256(
+            json.dumps([endpoint, model, guide]).encode()
+        ).hexdigest()[:16]
     digest = hashlib.sha256(
         json.dumps([preview, spec], sort_keys=True).encode()
     ).hexdigest()[:16]
@@ -491,6 +524,11 @@ def post(preview):
             for k in ("prompt_tokens", "completion_tokens")
             if type(usage.get(k)) is int and usage[k] >= 0
         }
+        details = usage.get("prompt_tokens_details")
+        if isinstance(details, dict):
+            cached = details.get("cached_tokens")
+            if type(cached) is int and 0 < cached <= tokens.get("prompt_tokens", 0):
+                tokens["cached_tokens"] = cached
         return answer, tokens
     except (
         KeyError,
@@ -503,6 +541,43 @@ def post(preview):
         raise ValueError("malformed provider response") from None
     finally:
         conn.close()
+
+
+def fetch(spec, preview):
+    directory = os.getenv("DELEGATE_CACHE")
+    path = None
+    if directory and spec.get("kind") != "tests":
+        root = Path(directory)
+        require(root.is_absolute(), "use an absolute cache directory")
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        info = root.stat()
+        require(
+            not root.is_symlink()
+            and not info.st_mode & 0o077
+            and (not hasattr(os, "getuid") or info.st_uid == os.getuid()),
+            "use a private cache directory",
+        )
+        # Only the outbound request selects a draft. Recheck every hidden case locally.
+        key = hashlib.sha256(json.dumps(preview, sort_keys=True).encode()).hexdigest()
+        path = root / key
+        require(not path.is_symlink(), "invalid cache entry")
+        if path.exists():
+            return (
+                read_text(path, 1024),
+                {"reused": 1, "prompt_tokens": 0, "completion_tokens": 0},
+                None,
+            )
+    answer, usage = post(preview)
+    return answer, usage, path
+
+
+def review(spec, answer, path):
+    result = check(spec, answer)
+    if path:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+            f.write(answer.strip().encode("ascii"))
+        os.replace(f.name, path)
+    return result
 
 
 def unique_fields(pairs):
@@ -534,7 +609,11 @@ def run_approved(spec, approval):
             (destination, body["model"]) == (target, model),
             "unapproved destination or model",
         )
-        public = body["messages"][1]["content"]
+        require(
+            preview.get("style_id") == os.getenv("DELEGATE_STYLE_ID"),
+            "style changed, preview and approve the style ID first",
+        )
+        public = body["messages"][-1]["content"]
         require(public not in seen, "duplicate public task")
         seen.add(public)
 
@@ -543,15 +622,19 @@ def run_approved(spec, approval):
     checked = 0
     try:
         for task, preview in zip(tasks, requests):
-            answer, tokens = post(preview)
+            answer, tokens, path = fetch(task, preview)
             usage.append(tokens)
-            result = check(task, answer)
+            result = review(task, answer, path)
             result.pop("examples", None)
             result.pop("hidden", None)
             print(json.dumps(result, separators=(",", ":")), flush=True)
             checked += 1
     finally:
         summary = {"checked": checked, "seconds": round(time.monotonic() - start, 2)}
+        for key in ("reused", "cached_tokens"):
+            total = sum(item.get(key, 0) for item in usage)
+            if total:
+                summary[key] = total
         if len(usage) == len(tasks):
             for key in ("prompt_tokens", "completion_tokens"):
                 if all(key in item for item in usage):
@@ -623,25 +706,35 @@ def main():
     if args.command == "preview":
         if args.brief:
             body = preview["body"]
-            _, user = body.pop("messages")
-            body.update(template=template_for(spec), public=json.loads(user["content"]))
+            messages = body.pop("messages")
+            template = template_for(spec)
+            public = messages[-1]["content"]
+            if len(messages) == 1:
+                public = public.removeprefix(PROMPTS[template] + "\n")
+            elif "style_id" in preview:
+                body["style"] = messages[0]["content"].removesuffix(
+                    "\n\n" + PROMPTS[template]
+                )
+            body.update(template=template, public=json.loads(public))
         print(json.dumps(preview, separators=(",", ":")))
         print(f"Review ID   {digest}")
         return
     require(args.id == digest, "task or provider changed, preview again")
     start = time.monotonic()
-    answer, usage = post(preview)
+    answer, usage, path = fetch(spec, preview)
     print(
         json.dumps(
             {"worker_usage": usage, "seconds": round(time.monotonic() - start, 2)}
         )
     )
-    print(json.dumps(check(spec, answer)))
+    print(json.dumps(review(spec, answer, path)))
 
 
 if __name__ == "__main__":
     try:
         main()
+    except (FileNotFoundError, PermissionError, FileExistsError, NotADirectoryError):
+        sys.exit("delegate: check file paths and permissions")
     except (OSError, http.client.HTTPException):
         sys.exit("delegate: connection failed, check the endpoint and server")
     except (json.JSONDecodeError, UnicodeError, RecursionError):

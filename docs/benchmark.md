@@ -36,7 +36,7 @@ For three already approved [queue tasks](queue/examples), a single command reduc
 | Workflow | Skill | Previews | Reviews and usage | Total |
 | --- | ---: | ---: | ---: | ---: |
 | [4feed3c](https://github.com/adriannliu/delegate/tree/4feed3c) · three brief previews and sends | 265 | 568 | 307 | 1,140 |
-| One preapproved batch | 234 | 0 | 216 | 450 |
+| [ae13972](https://github.com/adriannliu/delegate/tree/ae13972) · one preapproved batch | 234 | 0 | 216 | 450 |
 
 The three task descriptions and cases alone take 479 tokens as a compact JSON array. Prefer direct work when preparing examples and checking the drafts would cost more than writing the code. These counts exclude commands, input JSON, context replay, model reasoning, integration and rework. They cannot establish total premium savings.
 

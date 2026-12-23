@@ -10,6 +10,8 @@ Run the bundled runner with `setup` to see options and key **presence** offline.
 
 Nothing is saved. For future sessions set the variables in the environment that starts your agent. In hosted environments, use the host's secret settings.
 
+Skip style setup by default. Only if requested, see [reuse across sessions](memory.md) for caching checked drafts or using an existing guide.
+
 ## Local · Ollama
 
 Install [Ollama](https://ollama.com/download), start the app, and choose an installed model from `ollama list`. If you need one, [qwen2.5-coder:7b](https://ollama.com/library/qwen2.5-coder:7b) is a multi-gigabyte download via `ollama pull qwen2.5-coder:7b`.

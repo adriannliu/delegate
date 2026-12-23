@@ -11,7 +11,7 @@
 
 **Give Claude Code or Codex a second model for small coding tasks.** Your agent writes a public example, keeps the tricky cases local, and reviews the result before touching your code. Pick a local model or bring a hosted key.
 
-[Install](#install) · [Choose a model](#choose-a-model) · [What leaves your machine](#what-leaves-your-machine) · [Measure it](#measure-it)
+[Install](#install) · [Choose a model](#choose-a-model) · [Reuse work](#reuse-work) · [What leaves your machine](#what-leaves-your-machine) · [Measure it](#measure-it)
 
 ## Install
 
@@ -82,16 +82,25 @@ Try this once your worker is ready.
 
 > Use Delegate to draft boundary cases for a function that clamps an integer to 1 through 100. Show me the preview before sending. Verify each answer and explain which cases add coverage.
 
+## Reuse work
+
+**No guide or cache required.** Both are off by default.
+
+- **Repeating a helper?** Set `DELEGATE_CACHE` to a private directory. On an exact match, Delegate rechecks the saved draft against today's cases with zero worker requests.
+- **Already have engineering guidelines?** Keep the original local. Save a few relevant, public-safe rules once. Ollama can store them with a local model. Hosted workers receive the short summary on each outgoing request.
+
+See [reuse across sessions](skills/delegate/memory.md) for setup, storage and how to turn it off.
+
 ## What leaves your machine
 
 | Step | Lead agent | Worker |
 | --- | --- | --- |
 | **Plan** | Reads the caller and decides whether the task is worth delegating. | Receives nothing. |
 | **Check** | Validates the input and route. By default, preview shows the complete request before approval. | Receives nothing. |
-| **Send** | Confirms the reviewed task and route still match. | Receives a task-specific instruction, a public task, argument names and public examples. |
+| **Send** | Confirms the reviewed task and route still match. | On a cache miss, receives task instructions, any selected public summary, a public task, argument names and public examples. |
 | **Review** | Checks the draft locally and tests any accepted change in context. | Has no tools or patch access through Delegate. |
 
-The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect every public field.
+The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. It reads a style file only when explicitly configured. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect every public field.
 
 - **[Formulas](examples/pages.json), [label parsers](examples/labels.json) and rewrites** can use up to eight local assignments and a return. A restricted interpreter checks public and hidden cases without executing arbitrary Python. Keep complex code local.
 - **[Boundary tests](examples/tests.json)** work across languages. Delegate checks structure and duplicate inputs. Your agent must independently verify each expected answer.
@@ -106,7 +115,7 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 
 In a [longer implementation with tests](docs/queue/README.md), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
 
-With three preapproved queue tasks and simulated successful drafts, one command cut [skill and CLI text](docs/benchmark.md#prompt-overhead) from 1,140 to 450 tokens. Full-session savings remain unproven.
+At [ae13972](https://github.com/adriannliu/delegate/tree/ae13972), with three preapproved queue tasks and simulated successful drafts, one command cut [skill and CLI text](docs/benchmark.md#prompt-overhead) from 1,140 to 450 tokens. Full-session savings remain unproven.
 
 Run `python3 -m docs.pilot.check` and `python3 -m docs.queue.check` from a clone to audit the recorded totals offline.
 
