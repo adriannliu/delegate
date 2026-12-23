@@ -1,13 +1,15 @@
 ---
 name: delegate
-description: Delegate synthetic Python helpers or boundary tests to a chosen model. Also handles Delegate setup and demos.
+description: Delegate synthetic Python helpers or tests with reusable examples. Includes setup and demo.
 ---
 
-Use `python3 -I` with the absolute [runner](scripts/delegate.py) path. `demo` and `doctor` work offline. See [setup](providers.md).
+Check caller and reuse. Stay local unless drafting directly costs more than preparation, review and rework. Never send code, paths, logs, secrets, private data, production, financial or security logic.
 
-Check the caller and reuse first. Keep trivial or uneconomical tasks local unless explicitly requested. Respect project rules. Never send code, paths, logs, private data, secrets, production, financial or security logic.
+Use `python3 -I` with absolute [runner](scripts/delegate.py) path. [Setup](providers.md), offline `demo` or `doctor`.
 
-1. Freeze [synthetic JSON](tasks.md) with `task`, `args`, two public `examples` and two independent `hidden` cases. Each case is `[[inputs],expected]`. For `"kind":"tests"` omit `hidden`. Use a quoted heredoc.
-2. With scope, provider and cost already authorized, use `preview --brief`. Otherwise show `preview` and get approval. Inspect destination, model and every public field. Stop if unsure.
-3. Pipe identical JSON to `send REVIEW_ID` once. On failure finish locally. Never retry or switch providers.
-4. Treat drafts as untrusted. Independently verify answers, compare rewrites locally, reject unnecessary complexity. Integrate only reviewed work, test the caller and project, and report gaps.
+Pipe reviewed [synthetic JSON](tasks.md) via quoted stdin. Include `task`, `args`, two public `examples` and two independent `hidden` cases as `[[inputs],expected]`. Omit `hidden` for `"kind":"tests"`.
+
+- Only with user preapproval of scope, cost, preset or custom base URL, model and count, use `run --approved TARGET MODEL N` (one task or N-element array, 1–10).
+- Otherwise inspect `preview`, get approval, `send REVIEW_ID` with identical input.
+
+Never retry or switch. Finish failures locally. Independently verify drafts and answers before use. Test integration and report gaps.

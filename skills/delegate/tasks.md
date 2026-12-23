@@ -48,3 +48,12 @@ The runner uses the public task and example types. No extra model call, difficul
 | Remaining formulas | `numeric` describes named steps and boundary checks. |
 
 Length and input types are rough estimates of difficulty. The same local checks apply to every function. Hidden cases affect the review ID and never select a prompt. Use `preview` to inspect the complete worker request.
+
+## Preapproved work
+
+Use `run --approved TARGET MODEL N` only when the user already authorized the task scope, cost, destination, model and number of calls. Inspect every public field first. The flag records your assertion for this invocation only. It cannot verify consent or billing. When in doubt, use `preview` and wait for approval.
+
+- Match the configured preset (`groq`, `nvidia` or `ollama`) or supply the exact custom base URL without a trailing slash. Use the configured model ID. The arguments never change the route.
+- Supply one task or a JSON array of 1–10 tasks on stdin, 16 KiB total. N must equal the task count. Duplicate fields, repeated public tasks and invalid inputs stop the entire batch before any request.
+- Each task gets a separate request in order. The runner prints one review per checked response and a final summary with elapsed time and available token totals. A check on test cases covers structure only.
+- The first error stops the batch with a nonzero exit. Earlier reviews remain visible. The failing request may have used quota. Finish remaining work locally.

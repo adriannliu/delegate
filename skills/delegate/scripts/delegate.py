@@ -1,4 +1,4 @@
-"""Delegate one public task. All I/O lives in the CLI and the one-shot HTTP client."""
+"""Draft public tasks with one worker request per task."""
 
 import argparse
 import ast
@@ -152,7 +152,7 @@ def prepare(spec):
     public = json.dumps(
         {k: spec[k] for k in ("task", "args", "examples")}, separators=(",", ":")
     )
-    # A tripwire only. The person or agent preparing the task must review the preview.
+    # A tripwire only. The person or agent preparing the task must inspect all public fields.
     require(
         not re.search(
             r"https?:|[/\\@$\x60]|\b(?:password|secret|bearer|token|api[ _-]?key)\b|(?:sk-|gsk_|ghp_|nvapi-)[\w-]{8}|[\w-]{32,}",
@@ -505,6 +505,60 @@ def post(preview):
         conn.close()
 
 
+def unique_fields(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate JSON field")
+    return obj
+
+
+def run_approved(spec, approval):
+    tasks = spec if isinstance(spec, list) else [spec]
+    target, model, count = approval
+    require(
+        1 <= len(tasks) <= 10 and str(len(tasks)) == count,
+        "expected the approved number of tasks (1–10)",
+    )
+
+    # Freeze and check the entire batch before the first possible charge.
+    requests = [request(task)[0] for task in tasks]
+    provider = os.environ["DELEGATE_PROVIDER"]
+    seen = set()
+    for preview in requests:
+        body = preview["body"]
+        destination = (
+            provider
+            if provider in PROVIDERS
+            else preview["endpoint"].removesuffix("/chat/completions")
+        )
+        require(
+            (destination, body["model"]) == (target, model),
+            "unapproved destination or model",
+        )
+        public = body["messages"][1]["content"]
+        require(public not in seen, "duplicate public task")
+        seen.add(public)
+
+    start = time.monotonic()
+    usage = []
+    checked = 0
+    try:
+        for task, preview in zip(tasks, requests):
+            answer, tokens = post(preview)
+            usage.append(tokens)
+            result = check(task, answer)
+            result.pop("examples", None)
+            result.pop("hidden", None)
+            print(json.dumps(result, separators=(",", ":")), flush=True)
+            checked += 1
+    finally:
+        summary = {"checked": checked, "seconds": round(time.monotonic() - start, 2)}
+        if len(usage) == len(tasks):
+            for key in ("prompt_tokens", "completion_tokens"):
+                if all(key in item for item in usage):
+                    summary[key] = sum(item[key] for item in usage)
+        print(json.dumps(summary, separators=(",", ":")), flush=True)
+
+
 def demo():
     prepare(DEMO)
     print("Delegate   /   offline demo   /   two built-in drafts, no API calls")
@@ -538,6 +592,17 @@ def main():
     commands.add_parser(
         "send", help="send the reviewed task on stdin once"
     ).add_argument("id")
+    commands.add_parser(
+        "run",
+        allow_abbrev=False,
+        help="send already authorized synthetic tasks once each",
+    ).add_argument(
+        "--approved",
+        required=True,
+        nargs=3,
+        metavar=("TARGET", "MODEL", "CALLS"),
+        help="approved preset or custom base URL, model ID and exact task count",
+    )
     args = parser.parse_args()
     if args.command == "demo":
         return demo()
@@ -551,7 +616,9 @@ def main():
         return
     raw = sys.stdin.buffer.read(16385)
     require(len(raw) <= 16384, "task too large")
-    spec = json.loads(raw)
+    spec = json.loads(raw, object_pairs_hook=unique_fields)
+    if args.command == "run":
+        return run_approved(spec, args.approved)
     preview, digest = request(spec)
     if args.command == "preview":
         if args.brief:

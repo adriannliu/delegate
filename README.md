@@ -76,7 +76,7 @@ Type `/delegate setup` in Claude Code or `$delegate setup` in Codex. Already kno
 
 Your agent can use your choice in this conversation. Setup saves nothing, runs no inference and never displays key values. If you need a key, use the [one-time terminal launch](skills/delegate/providers.md#hosted--groq-or-nvidia). Keep credentials out of chat.
 
-**Check your plan before sending.** Each send makes one request. The runner never follows redirects, retries or switches providers. It cannot verify billing.
+**Check your plan before sending.** Each task makes at most one request. The runner never follows redirects, retries or switches providers. It cannot verify billing.
 
 Try this once your worker is ready.
 
@@ -87,11 +87,11 @@ Try this once your worker is ready.
 | Step | Lead agent | Worker |
 | --- | --- | --- |
 | **Plan** | Reads the caller and decides whether the task is worth delegating. | Receives nothing. |
-| **Preview** | Freezes examples and checks the exact destination and request body. | Receives nothing. |
+| **Check** | Validates the input and route. By default, preview shows the complete request before approval. | Receives nothing. |
 | **Send** | Confirms the reviewed task and route still match. | Receives a task-specific instruction, a public task, argument names and public examples. |
 | **Review** | Checks the draft locally and tests any accepted change in context. | Has no tools or patch access through Delegate. |
 
-The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect the preview.
+The Python runner reads task JSON from stdin. It doesn't scan your project or keep a prompt log. The lead agent still has its usual permissions and data policies. The worker service receives normal request metadata and its own authentication header. A pattern filter catches some mistakes, but **anything in a public field may reach the worker**. Use synthetic examples and inspect every public field.
 
 - **[Formulas](examples/pages.json), [label parsers](examples/labels.json) and rewrites** can use up to eight local assignments and a return. A restricted interpreter checks public and hidden cases without executing arbitrary Python. Keep complex code local.
 - **[Boundary tests](examples/tests.json)** work across languages. Delegate checks structure and duplicate inputs. Your agent must independently verify each expected answer.
@@ -106,7 +106,7 @@ See the [skill instructions](skills/delegate/SKILL.md) and [task format](skills/
 
 In a [longer implementation with tests](docs/queue/README.md), all three draft attempts failed validation. Codex completed the work locally and used 18.4% more tokens excluding cached input. Both workflows passed the same 465 checks in each of two runs.
 
-The [offline overhead comparison](docs/benchmark.md#prompt-overhead) measures the updated skill and previews. On the three queue tasks, these fell from 1,518 to 833 text tokens with prior authorization. Full-session savings remain unproven.
+With three preapproved queue tasks and simulated successful drafts, one command cut [skill and CLI text](docs/benchmark.md#prompt-overhead) from 1,140 to 450 tokens. Full-session savings remain unproven.
 
 Run `python3 -m docs.pilot.check` and `python3 -m docs.queue.check` from a clone to audit the recorded totals offline.
 
@@ -129,6 +129,16 @@ python3 -I skills/delegate/scripts/delegate.py send REVIEW_ID < examples/pages.j
 For work already authorized for this provider, scope and cost, `preview --brief` shows every public field and setting and names the fixed prompt template. Use the default full preview for approval. Both forms give the same review ID.
 
 The ID detects changes to the task and route. It is reusable and does not prove that someone approved the request.
+
+### Already approved?
+
+Skip the preview turn only if the user has approved the scope, cost, destination, model and call count. Inspect each public field first. With Groq configured, the following sends **three real requests** for a reviewed JSON array of three tasks.
+
+```sh
+python3 -I skills/delegate/scripts/delegate.py run --approved groq openai/gpt-oss-20b 3 < tasks.json
+```
+
+[Preapproved work](skills/delegate/tasks.md#preapproved-work) accepts 1–10 tasks. It validates the whole batch before sending, keeps requests separate and stops at the first failure. Review every result before use.
 
 </details>
 
