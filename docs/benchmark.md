@@ -4,6 +4,8 @@
 
 The [print queue follow-up](queue/README.md#one-command-follow-up) tested the one-command workflow on a module with integration, validation and tests. A single pair used 5.9% fewer lead tokens excluding cached input. The result was within the earlier direct range.
 
+The [two-module experiment](fleet/README.md) isolates how much text a lead reads when it reviews whole files. It includes an offline comparison and 865 independent correctness checks.
+
 ## Pilot results
 
 Each row sums three fresh Codex sessions. Total tokens include input and output. The next column subtracts cached input once. Worker calls are separate.

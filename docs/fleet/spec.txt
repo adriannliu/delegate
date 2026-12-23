@@ -1,0 +1,32 @@
+Build a synthetic print queue in Python 3.9+ using only the standard library. Write only planner.py, fleet.py and test_planner.py here. No network, other agents, external files, packages or skills. Keep code readable. Implement planner.py as follows.
+
+Implement three pure helpers rank(label), duration(pages, copies, duplex, rate), finish(start, duration) per the contracts below. Helpers may assume the documented types and ranges and need not be one-liners. Use exact integer math and constant time per helper, including for jobs spanning millions of days. Days are identical, including weekends.
+
+Implement plan(jobs, start=540, rate=30), a single-printer schedule. jobs is a list of dicts, each with exactly five keys: id (unique, nonempty string without leading or trailing whitespace, case sensitive), label (string recognized by rank), pages and copies (positive integers), duplex (bool). start is any nonnegative absolute integer minute, including closed times. rate is a positive integer. Booleans never count as integers. For any invalid input raise ValueError, including invalid options with an empty list. Never mutate the input.
+
+All jobs are ready from the beginning. Process lowest numeric rank first, preserving input order within the same rank including aliases. Each job starts at the first working minute at or after the prior finish or initial start. A setup or pause consumes working time like printing. Do not insert extra gaps. Return a dict with exactly these keys:
+- rows: one dict per job in processing order with exactly id, start, end, minutes (working duration).
+- end: final end or the original start if empty.
+- idle: elapsed minutes since the original start minus total working minutes, including any initial delay.
+- by_rank: dict with integer keys 0,1,2, each holding total working minutes for that rank, including zeros.
+
+Contracts in rank, duration, finish order:
+{"task":"Normalize an urgency label by trimming surrounding whitespace and ignoring case. Map urgent or hot to 0, normal or standard to 1, bulk or economy to 2. Return -1 for any other label.","args":["label"],"examples":[[[" HOT  "],0],[["standard"],1],[["other"],-1]]}
+{"task":"Print job length in working minutes. Each copy starts a new sheet. A sheet holds two pages if duplex is true, otherwise one. Print all sheets together at rate sheets per minute, rounding minutes up. Add 3 setup minutes plus 2 more if duplex. Add a 4 minute pause between each group of 250 sheets, no pause after the last group. Pages, copies and rate are positive integers.","args":["pages","copies","duplex","rate"],"examples":[[[5,2,true,4],7],[[250,1,false,50],8],[[251,1,false,50],13]]}
+{"task":"Return the absolute end minute for a positive duration of work starting at nonnegative absolute minute start, which is guaranteed inside a work interval. Every 1440 minute day allows work in half open intervals [540,720) and [780,1020). Pause through lunch and overnight for as many days as needed. If the job finishes exactly at 720 or 1020 within a day, return that boundary without skipping ahead.","args":["start","duration"],"examples":[[[540,180],720],[[719,2],781],[[1019,2],1981],[[540,420],1020]]}
+
+Add a second module fleet.py. Reuse the public planner functions. No file or network I/O.
+
+dispatch(jobs, printers, start=540) schedules one shared queue across several printers. Jobs and start follow the planner contract, including job ID uniqueness across the entire queue. Printers is a nonempty list of dicts with exactly id, rate and ready. Printer IDs follow the same rules as job IDs and are unique among printers. Rate is a positive integer and ready is a nonnegative absolute integer minute. Exclude booleans. Reject invalid inputs with ValueError, even for an empty queue. Do not modify inputs.
+
+Use the same stable priority order as plan. For each job, predict its schedule separately on every printer, beginning no earlier than start, its ready time or its last finish, whichever is latest. Choose the smallest (absolute finish minute, actual start minute, original printer list index), in that order. Commit only that printer. Different printers can work concurrently. Do not reorder previously assigned jobs.
+
+Return a dict with exactly these fields:
+- rows: in assignment order, each row has the same fields as plan plus printer (the printer ID).
+- end: maximum assigned end, or start for no jobs. Ignore availability of unused printers.
+- loads: dict keyed by every printer ID. Each value has exactly count (jobs assigned), minutes (sum of working durations), end (last finish or start for unused), idle (end minus start minus minutes, including any wait for readiness).
+- by_rank: same as plan, summed across the fleet.
+
+outages(jobs, printers, start=540) uses the same validation and returns a dict mapping each printer ID to the change in overall end time if it alone is removed. Recompute from scratch, preserving the order of remaining printers. Return new end minus original end, even when negative. For one printer the value is None, including for an empty queue. Never mutate the inputs. Use integer arithmetic. No iteration by minute or by day.
+
+Write test_planner.py with unittest tests for both modules. Cover the original plan requirements plus fleet validation, each tie breaker, simultaneous work, unused printers, outage recomputation, summary totals and input immutability. Use only the public APIs. Include explicit expected outcomes. No runtime dependency on benchmark inputs. Run python3 -B -m unittest -q test_planner, fix failures and finish with a brief verification report.
