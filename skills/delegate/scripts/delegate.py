@@ -37,32 +37,29 @@ DEMO = {
 }
 PROMPTS = {
     "simple": (
-        "Python only. Prefer one expression. Use integers, + - * // %, single comparisons, "
-        "x if c else y, abs or binary min/max. If needed use up to 8 fresh lowercase assignments then return."
+        "Prefer one Python expression. Integer + - * // %, single comparisons, "
+        "x if c else y, abs or binary min/max. Or use up to 8 fresh lowercase assignments then return."
     ),
     "numeric": (
-        "Python body only. Up to 8 fresh lowercase assignments, one per line, then return. "
-        "Use integer + - * // %, single comparisons, x if c else y, abs or binary min/max. "
-        "No boolean arithmetic, loops, imports or markdown. Check exact boundaries."
+        "Python body only. Up to 8 new lowercase assignments, one per line, then return. "
+        "Only integer + - * // %, single comparisons, x if c else y, abs or binary min/max. "
+        "No boolean arithmetic or markdown. Check boundaries."
     ),
     "labels": (
-        "Python body only. Use strip/lower, equality, literal tuples and conditional expressions. "
+        "Python body only. Use .strip(), .lower(), equality or literal tuples. "
         "No lists, dicts, boolean operators or markdown. Example:\ns = word.strip().lower()\n"
         "return 1 if s in ('yes','y') else 0"
     ),
     "function": (
-        "Only a Python function body. No def, comments, imports or markdown. "
-        "Use up to 8 simple assignments to fresh lowercase names, then return an expression. "
-        "One statement per line. Use only arguments, locals, small integers, booleans, "
-        "short ASCII labels, integer + - * // %, single comparisons, x if c else y, "
-        "abs(x), min(x,y), max(x,y), .strip(), .lower() and in with literal label tuples. "
-        "No loops, if statements, and/or, boolean arithmetic or other calls. "
+        "Python body only. Up to 8 new lowercase assignments, one per line, then return. "
+        "Use only arguments, locals, small integers, booleans, short ASCII labels, integer + - * // %, "
+        "single comparisons, x if c else y, abs(x), min(x,y), max(x,y), .strip(), .lower() "
+        "and membership in literal label tuples. No comments, markdown, boolean operators or boolean arithmetic. "
         "Example:\ns = word.strip().lower()\nreturn 1 if s in ('yes','y') else 0"
     ),
     "tests": (
-        "Return only a JSON array of 4 to 8 new, distinct boundary cases. "
-        "Each case is [[arguments],expected]. Match the example types. "
-        "Use integers, booleans or short ASCII labels. No markdown or explanations."
+        "JSON array only. Give 4–8 new boundary cases as [[arguments],expected]. "
+        "Use distinct inputs and match example types. Use integers, booleans or short ASCII labels."
     ),
 }
 

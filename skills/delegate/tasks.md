@@ -13,7 +13,7 @@ Each case is `[[argument values], expected]`. Use 1–6 distinct lowercase Pytho
 }
 ```
 
-Only `task`, `args` and `examples` go into the user message. The runner checks every case with a fresh set of local variables. A function body can have up to eight simple assignments followed by one return, within 1,024 ASCII characters. Use a new lowercase name for each assignment. Single expressions up to 512 characters still work.
+Only `task`, `args` and `examples` leave the runner as task data. The runner checks every case with a fresh set of local variables. A function body can have up to eight simple assignments followed by one return, within 1,024 ASCII characters. Use a new lowercase name for each assignment. Single expressions up to 512 characters still work.
 
 ```python
 key = label.strip().lower()
@@ -51,7 +51,7 @@ Length and input types are rough estimates of difficulty. The same local checks 
 
 ## Preapproved work
 
-Use `run --approved TARGET MODEL N` only when the user already authorized the task scope, cost, destination, model and maximum number of calls. With [reuse](memory.md) enabled, a local hit skips the worker. If a style is configured, review and pin its ID first. Inspect every public field first. The flag records your assertion for this invocation only. It cannot verify consent or billing. When in doubt, use `preview` and wait for approval.
+Use `run --approved TARGET MODEL N` only after the user approves the scope, cost, destination, model and call limit. Inspect the public fields and pin any [style ID](memory.md). The flag cannot verify consent or billing. When in doubt, show `preview` and wait for approval.
 
 - Match the configured preset (`groq`, `nvidia` or `ollama`) or supply the exact custom base URL without a trailing slash. Use the configured model ID. The arguments never change the route.
 - Supply one task or a JSON array of 1–10 tasks on stdin, 16 KiB total. N must equal the task count. Duplicate fields, repeated public tasks and invalid inputs stop the entire batch before any request.
