@@ -119,7 +119,9 @@ In the [original longer implementation with tests](docs/queue/README.md#original
 
 A [one-command follow-up](docs/queue/README.md#one-command-follow-up) used 9,528 lead tokens excluding cached input versus 10,126 direct (5.9% fewer). Both passed all 465 checks. The direct run needed a test fix, and we adjusted the checker after seeing a worker response. One pair cannot establish reliable savings.
 
-In an experimental [two-module handoff](docs/fleet/README.md), reviewing and rewriting whole drafts used **42.7% more** lead tokens excluding cached input (15,640 vs. 10,961). Both implementations passed 865 checks. The released skill handles small helpers and test cases.
+In an experimental [two-module handoff](docs/fleet/README.md#whole-module-comparison) with Groq GPT-OSS 20B, reviewing and rewriting whole drafts used **42.7% more** lead tokens excluding cached input (15,640 vs. 10,961). Both implementations passed 865 checks. The released skill handles small helpers and test cases.
+
+On the [same task with 120B](docs/fleet/README.md#groq-worker-comparison), the raw drafts passed 523/865 checks. The 20B drafts passed 682/865 with extra scoring time. This follow-up measured worker quality only.
 
 At [ae13972](https://github.com/adriannliu/delegate/tree/ae13972), with three preapproved queue tasks and simulated successful drafts, one command cut [skill and CLI text](docs/benchmark.md#prompt-overhead) from 1,140 to 450 tokens. Full-session savings remain unproven.
 

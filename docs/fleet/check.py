@@ -153,6 +153,20 @@ def run(fleet):
 
 def audit():
     data = json.loads(Path(__file__).with_name("results.json").read_text())
+    trial = json.loads(Path(__file__).with_name("worker-120b.json").read_text())
+    cases = {key: pair[1] for key, pair in data["checks"]["direct"].items()}
+    for model, scores in (
+        ("20b", data["raw_scoring"]["diagnostic_checks"]),
+        ("120b", trial["checks"]),
+    ):
+        assert {key: pair[1] for key, pair in scores.items()} == cases
+        assert all(0 <= passed <= total for passed, total in scores.values())
+        fleet = trial["fleet_with_direct_planner"][model]
+        assert sum(pair[1] for pair in fleet.values()) == 400
+        passed = sum(pair[0] for pair in scores.values())
+        controlled = sum(pair[0] for pair in fleet.values())
+        print(f"{model} raw {passed}/865   fleet with direct planner {controlled}/400")
+
     totals = {}
     for name in ("direct", "assisted"):
         row = data["sessions"][name]

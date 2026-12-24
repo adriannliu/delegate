@@ -1,0 +1,107 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "workers": {
+    "planner": {
+      "finish_reason": "stop",
+      "seconds": 3.177,
+      "usage": {
+        "prompt_tokens": 804,
+        "completion_tokens": 2173
+      },
+      "source_tokens": 1330
+    },
+    "fleet": {
+      "finish_reason": "stop",
+      "seconds": 2.511,
+      "usage": {
+        "prompt_tokens": 1221,
+        "completion_tokens": 1898
+      },
+      "source_tokens": 1387
+    }
+  },
+  "suites": {
+    "direct": "failed",
+    "assisted": "failed"
+  },
+  "checks": {
+    "rank": [
+      13,
+      13
+    ],
+    "duration": [
+      149,
+      162
+    ],
+    "finish": [
+      58,
+      120
+    ],
+    "plan": [
+      60,
+      117
+    ],
+    "invalid": [
+      47,
+      53
+    ],
+    "dispatch": [
+      12,
+      130
+    ],
+    "outages": [
+      52,
+      130
+    ],
+    "dispatch_invalid": [
+      66,
+      70
+    ],
+    "outages_invalid": [
+      66,
+      70
+    ]
+  },
+  "scoring": {
+    "limit_seconds": 65,
+    "outcome": "completed"
+  },
+  "fleet_with_direct_planner": {
+    "20b": {
+      "dispatch": [
+        9,
+        130
+      ],
+      "outages": [
+        73,
+        130
+      ],
+      "dispatch_invalid": [
+        67,
+        70
+      ],
+      "outages_invalid": [
+        67,
+        70
+      ]
+    },
+    "120b": {
+      "dispatch": [
+        27,
+        130
+      ],
+      "outages": [
+        72,
+        130
+      ],
+      "dispatch_invalid": [
+        66,
+        70
+      ],
+      "outages_invalid": [
+        66,
+        70
+      ]
+    }
+  }
+}

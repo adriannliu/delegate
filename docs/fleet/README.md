@@ -4,6 +4,26 @@ This experiment extends the [single-printer benchmark](../queue/README.md) to tw
 
 The [task](spec.txt) adds scheduling across printers, tie breaking, utilization totals and replanning after each possible printer outage. The independent scorer combines the existing 465 checks with 400 new ones. It predicts each candidate's finish by rebuilding that printer's queue from scratch.
 
+## Groq worker comparison
+
+**GPT-OSS 120B passed 159 fewer checks on this task.** We changed only the model ID in the two original requests, kept low reasoning effort and a 6,144-token completion limit per request, and ran the same checks on the unedited drafts. Both models finished both requests normally. Neither passed either saved unit test suite.
+
+| Raw drafts | [20B](results.json) | [120B](worker-120b.json) |
+| --- | ---: | ---: |
+| Planner checks | 414/465 | 327/465 |
+| Fleet checks using each model’s own planner | 268/400 | 196/400 |
+| **Total** | **682/865 (78.8%)** | **523/865 (60.5%)** |
+| Completed scoring within 65 seconds | No | Yes |
+| Draft text tokens | 2,761 | 2,717 |
+| Worker prompt tokens | 2,025 | 2,025 |
+| Worker completion tokens | 3,250 | 4,071 |
+
+The 20B count comes from the longer diagnostic run after timeout. 120B improved the duration calculation from 120 to 149 of 162 checks, but its end-time helper passed only 58 of 120, down from 120. For example, two working minutes starting at minute 1,019 should end at 1,981 after the overnight closure. The 120B draft returned 1,982.
+
+The fleet depends on the planner. In a separate diagnostic after scoring, we paired both unchanged fleet drafts with the same verified direct planner. **120B then passed 231/400 fleet checks versus 216/400 for 20B.** Errors in one module can affect many checks downstream.
+
+This comparison used one draft per module per model, collected at different times. The 865 checks share code and cannot establish a general model ranking. We ran no new Codex sessions, so the comparison below measures lead usage with 20B only.
+
 ## Whole-module comparison
 
 **The assisted run used 4,679 more lead tokens (+42.7%) excluding cached input.** Both final implementations passed the 865 independent checks and both sets of seven generated unit tests. This pair missed the 30% savings target.
