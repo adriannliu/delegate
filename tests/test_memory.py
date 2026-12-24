@@ -11,7 +11,7 @@ from unittest.mock import patch
 from skills.delegate.scripts import delegate as d
 
 PAGES = "(n + size - 1) // size"
-RUN = ("run", "--approved", "groq", "openai/gpt-oss-20b", "1")
+RUN = ("run", "--approved", "groq", "openai/gpt-oss-120b", "1")
 
 
 def invoke(*args, task=d.DEMO):

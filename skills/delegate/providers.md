@@ -29,7 +29,7 @@ Pick **one**. Sign in to the provider, create a key and check your model access,
 
 | Provider | Shell setting | Key variable | Default model |
 | --- | --- | --- | --- |
-| [Groq](https://console.groq.com/keys) | `export DELEGATE_PROVIDER=groq` | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
+| [Groq](https://console.groq.com/keys) | `export DELEGATE_PROVIDER=groq` | `GROQ_API_KEY` | `openai/gpt-oss-120b` |
 | [NVIDIA](https://build.nvidia.com/) | `export DELEGATE_PROVIDER=nvidia` | `NVIDIA_API_KEY` | `meta/llama-3.3-70b-instruct` |
 
 For a one-time session, run **one line in your own terminal** on macOS or Linux. Replace `codex` with `claude` for Claude Code. The key goes into the agent process environment, so only use this in trusted projects.
@@ -45,6 +45,10 @@ bash -c 'read -rsp "NVIDIA key > " NVIDIA_API_KEY && echo && export NVIDIA_API_K
 Override any preset with `export DELEGATE_MODEL=your-model-id`. Check [Groq limits](https://console.groq.com/docs/rate-limits), [Groq compatibility](https://console.groq.com/docs/openai) or [NVIDIA's catalog](https://docs.api.nvidia.com/nim/reference/llm-apis) for current availability. An HTTP 429 ends the attempt.
 
 ### Groq reasoning models
+
+Groq reports higher SWE-bench Verified scores for [GPT-OSS 120B](https://console.groq.com/docs/model/openai/gpt-oss-120b) than [20B](https://console.groq.com/docs/model/openai/gpt-oss-20b), so the Groq preset defaults to 120B. The [free plan limits](https://console.groq.com/docs/rate-limits) currently match. Paid rates differ. Check your account before sending.
+
+To keep the previous model, set `DELEGATE_MODEL=openai/gpt-oss-20b`. If you switch models, preview again and renew any approval for the new model.
 
 For Groq's `openai/gpt-oss-20b` and `openai/gpt-oss-120b` only, the runner requests [low reasoning effort](https://console.groq.com/docs/reasoning) and allows up to 4,096 [completion tokens](https://console.groq.com/docs/api-reference). The budget includes reasoning. A larger ceiling can use more quota or cost more on a paid plan. Check the preview before sending. An incomplete response ends the attempt.
 

@@ -42,7 +42,7 @@ For three already approved [queue tasks](queue/examples), a single command reduc
 
 The three task descriptions and cases alone take 479 tokens as a compact JSON array. Prefer direct work when preparing examples and checking the drafts would cost more than writing the code. These counts exclude commands, input JSON, context replay, model reasoning, integration and rework. They cannot establish total premium savings.
 
-To reproduce offline, replace the runner's `post` in memory with a mock returning the [handwritten test bodies](../tests/test_drafts.py) in rank, duration, finish order. Use [recorded usage](queue/results.json) only to size the metadata. Fix `time.monotonic` to zero. Use Groq defaults and compare `preview --brief` followed by `send` per task with one `run --approved groq openai/gpt-oss-20b 3` on the array. Count each stdout separately including trailing newlines with tiktoken's `o200k_base` and add the matching skill file once. Never run these send commands against a live provider for this measurement.
+To reproduce offline, replace the runner's `post` in memory with a mock returning the [handwritten test bodies](../tests/test_drafts.py) in rank, duration, finish order. Use [recorded usage](queue/results.json) only to size the metadata. Fix `time.monotonic` to zero. Set `DELEGATE_PROVIDER=groq` and `DELEGATE_MODEL=openai/gpt-oss-20b` and compare `preview --brief` followed by `send` per task with one `run --approved groq openai/gpt-oss-20b 3` on the array. Count each stdout separately including trailing newlines with tiktoken's `o200k_base` and add the matching skill file once. Never run these send commands against a live provider for this measurement.
 
 ### Earlier preview measurements
 
@@ -57,7 +57,7 @@ For the queue, the skill shrank from 487 to 265 tokens. The three previews went 
 
 Worker input text for the same three helpers went from 726 to 494 tokens. Count it separately because the preview already contains worker input. These numbers exclude chat formatting, extra context, task preparation, model completions, review and rework. Prompt quality and net savings under the new instructions remain unmeasured.
 
-To reproduce, use `DELEGATE_PROVIDER=groq` with the default model. For each JSON file in `examples/` or `docs/queue/examples/`, pipe it to `python3 -I skills/delegate/scripts/delegate.py preview` and repeat with `--brief` at `4feed3c`. Count each stdout separately, including the ID and trailing newline, using tiktoken's `o200k_base` encoding. Add the file count for the skill once per set. For worker input, sum the two decoded message content lengths in tokens from each full preview. No keys or model calls are necessary.
+To reproduce, use `DELEGATE_PROVIDER=groq` and `DELEGATE_MODEL=openai/gpt-oss-20b`. For each JSON file in `examples/` or `docs/queue/examples/`, pipe it to `python3 -I skills/delegate/scripts/delegate.py preview` and repeat with `--brief` at `4feed3c`. Count each stdout separately, including the ID and trailing newline, using tiktoken's `o200k_base` encoding. Add the file count for the skill once per set. For worker input, sum the two decoded message content lengths in tokens from each full preview. No keys or model calls are necessary.
 
 ## Run a new comparison
 

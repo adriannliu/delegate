@@ -70,11 +70,13 @@ Type `/delegate setup` in Claude Code or `$delegate setup` in Codex. Already kno
 | Choice | What setup does |
 | --- | --- |
 | `ollama` | Lists candidate models on your local [Ollama](https://ollama.com/download) server. No account needed for a local model. |
-| `groq` | Checks for `GROQ_API_KEY` and points you to [Groq keys](https://console.groq.com/keys) if missing. |
+| `groq` | Defaults to GPT-OSS 120B. Checks for `GROQ_API_KEY` and points you to [Groq keys](https://console.groq.com/keys) if missing. |
 | `nvidia` | Checks for `NVIDIA_API_KEY` and points you to [NVIDIA](https://build.nvidia.com/) if missing. |
 | `custom` | Checks settings for a [compatible Chat Completions server](skills/delegate/providers.md#other-compatible-servers). |
 
 Your agent can use your choice in this conversation. Setup saves nothing, runs no inference and never displays key values. If you need a key, use the [one-time terminal launch](skills/delegate/providers.md#hosted--groq-or-nvidia). Keep credentials out of chat.
+
+**Upgrading from GPT-OSS 20B?** Set `DELEGATE_MODEL=openai/gpt-oss-20b` to keep it. The [Groq default](skills/delegate/providers.md#groq-reasoning-models) changed. Paid rates differ.
 
 **Check your plan before sending.** Each task makes at most one request. The runner never follows redirects, retries or switches providers. It cannot verify billing.
 
@@ -148,7 +150,7 @@ The ID detects changes to the task and route. It is reusable and does not prove 
 Skip the preview turn only if the user has approved the scope, cost, destination, model and call count. Inspect each public field first. With Groq configured, the following sends **three real requests** for a reviewed JSON array of three tasks.
 
 ```sh
-python3 -I skills/delegate/scripts/delegate.py run --approved groq openai/gpt-oss-20b 3 < tasks.json
+python3 -I skills/delegate/scripts/delegate.py run --approved groq openai/gpt-oss-120b 3 < tasks.json
 ```
 
 [Preapproved work](skills/delegate/tasks.md#preapproved-work) accepts 1–10 tasks. It validates the whole batch before sending, keeps requests separate and stops at the first failure. Review every result before use.

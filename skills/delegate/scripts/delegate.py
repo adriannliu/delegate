@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 PROVIDERS = {
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5-coder:7b", None),
-    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-20b", "GROQ_API_KEY"),
+    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "GROQ_API_KEY"),
     "nvidia": (
         "https://integrate.api.nvidia.com/v1",
         "meta/llama-3.3-70b-instruct",

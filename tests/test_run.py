@@ -14,7 +14,7 @@ LABELS = json.loads((EXAMPLES / "labels.json").read_bytes())
 TESTS = json.loads((EXAMPLES / "tests.json").read_bytes())
 PAGES = "(n + size - 1) // size"
 CASES = [[[0], 1], [[1], 1], [[100], 100], [[101], 100]]
-APPROVED = ["groq", "openai/gpt-oss-20b"]
+APPROVED = ["groq", "openai/gpt-oss-120b"]
 
 
 def invoke(spec, *flags, out=None):
@@ -33,6 +33,17 @@ def invoke(spec, *flags, out=None):
 @patch.dict(os.environ, {"DELEGATE_PROVIDER": "groq"}, clear=True)
 @patch.object(d, "post")
 class Run(unittest.TestCase):
+    def test_old_groq_approval_requires_explicit_model(self, post):
+        old = "openai/gpt-oss-20b"
+        with self.assertRaisesRegex(ValueError, "unapproved"):
+            invoke(d.DEMO, "--approved", "groq", old, "1")
+        post.assert_not_called()
+        os.environ["DELEGATE_MODEL"] = old
+        post.return_value = (PAGES, {})
+        invoke(d.DEMO, "--approved", "groq", old, "1")
+        post.assert_called_once()
+        self.assertEqual(post.call_args.args[0]["body"]["model"], old)
+
     def test_no_implicit_approval(self, post):
         with (
             redirect_stdout(io.StringIO()),

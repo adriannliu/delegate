@@ -27,6 +27,7 @@ class Setup(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.route()
         self.assertIn("DELEGATE_PROVIDER=groq", setup("groq"))
+        self.assertIn("DELEGATE_MODEL=openai/gpt-oss-120b", setup("groq"))
         self.assertIn("https://build.nvidia.com/", setup("nvidia"))
         http.assert_not_called()
         https.assert_not_called()
